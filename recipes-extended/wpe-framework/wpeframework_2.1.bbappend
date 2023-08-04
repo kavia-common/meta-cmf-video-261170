@@ -5,6 +5,9 @@ SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'DOBBY_CONTAINERS','file://
 # the default t4h remote.
 SRC_URI += "file://rdkshell_keymapping.json"
 
+#Added for compilation error for undefined referrence
+LDFLAGS += "-lsystemd -lpthread"
+
 do_install_append() {
     install -D -m 0644 ${WORKDIR}/rdkshell_keymapping.json  ${D}${sysconfdir}
 }
