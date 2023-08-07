@@ -6,6 +6,7 @@ SRC_URI += " file://0001-RDKCOM-2201-RDKService-plugin-config-configurable.patch
 SRC_URI += " file://warehouse-rdkservices.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'tinyrdk', ' file://0002-Listen-to-keyevents.patch','', d)}"
 SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch"
+SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' file://0005-Introduce-RIoTControl-plugin-To-Community.patch','', d)}"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices
@@ -39,6 +40,12 @@ PACKAGECONFIG[systemservices]       = "-DPLUGIN_SYSTEMSERVICES=ON \
                                        , -DPLUGIN_SYSTEMSERVICES=OFF \
                                        , ${PLUGIN_SYSTEM_DEPENDS}, ${PLUGIN_SYSTEM_RDEPENDS}"
 PACKAGECONFIG[rdkservicestest]      = "-DRDK_SERVICES_TEST=ON,,gtest"
+
+RIOTCONTROL_AUTOSTART ?= "true"
+PACKAGECONFIG[riot] = " -DPLUGIN_RIOTCONTROL=ON \
+                                        -DPLUGIN_RIOTCONTROL_AUTOSTART=${RIOTCONTROL_AUTOSTART} \
+				       , -DPLUGIN_RIOTCONTROL=OFF, avahi,libavahi-client"
+PACKAGECONFIG_append = "${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' riot', '', d)}"
 
 PACKAGECONFIG_append = " ${@bb.utils.contains('DISTRO_FEATURES', 'enable-rdkv-bt-voice', 'voiceremotecontrol', '', d)} "
 PACKAGECONFIG[voiceremotecontrol] = "-DPLUGIN_REMOTECONTROL=ON, -DPLUGIN_REMOTECONTROL=OFF, ctrlm iarmmgrs iarmbus, ctrlm iarmmgrs iarmbus"

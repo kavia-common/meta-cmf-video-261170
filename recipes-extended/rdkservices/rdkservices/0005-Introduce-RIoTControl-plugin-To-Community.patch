@@ -1,0 +1,1174 @@
+Index: git/cmake/FindAvahi.cmake
+===================================================================
+--- /dev/null
++++ git/cmake/FindAvahi.cmake
+@@ -0,0 +1,6 @@
++find_package(PkgConfig)
++
++find_library(AVAHI_CLIENT_LIBRARIES NAMES avahi-client)
++find_library(AVAHI_COMMON_LIBRARIES NAMES avahi-common)
++mark_as_advanced(AVAHI_CLIENT_LIBRARIES)
++mark_as_advanced(AVAHI_COMMON_LIBRARIES)
+Index: git/CMakeLists.txt
+===================================================================
+--- git.orig/CMakeLists.txt
++++ git/CMakeLists.txt
+@@ -31,6 +31,7 @@ if(COMCAST_CONFIG)
+ endif()
+ 
+ option(PLUGIN_OCICONTAINER "Include OCIContainer plugin" OFF)
++option(PLUGIN_RIOTCONTROL "Include IOTControl plugin" OFF)
+ 
+ if(RDK_SERVICES_TEST)
+     include(tests.cmake)
+@@ -367,6 +368,10 @@ if(PLUGIN_AIRPLAYSERVICE)
+     add_subdirectory(AirplayService)
+ endif()
+ 
++if (PLUGIN_RIOTCONTROL)
++    add_subdirectory(RIoTControl)
++endif()
++
+ if(WPEFRAMEWORK_CREATE_IPKG_TARGETS)
+     set(CPACK_GENERATOR "DEB")
+     set(CPACK_DEB_COMPONENT_INSTALL ON)
+Index: git/RIoTControl/AvahiClient.cpp
+===================================================================
+--- /dev/null
++++ git/RIoTControl/AvahiClient.cpp
+@@ -0,0 +1,242 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2023 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#include <thread>
++#include <avahi-client/client.h>
++#include <avahi-client/lookup.h>
++#include <avahi-common/timeval.h>
++
++#include <avahi-common/thread-watch.h>
++#include <avahi-common/malloc.h>
++#include <avahi-common/error.h>
++
++#include "AvahiClient.h"
++
++namespace avahi
++{
++
++    const std::string RDK_SERVICE_NAME = "_rdk._tcp";
++    // threaded poll instance
++    static AvahiThreadedPoll *thread_poll = nullptr;
++    // avahi client instance
++    AvahiClient *client = nullptr;
++    // avahi service browser instance
++    AvahiServiceBrowser *sb = nullptr;
++
++    bool m_initialized(false);
++    bool m_scanInProgress(false);
++    std::mutex m_stateMutex;
++    std::condition_variable m_stateCond;
++    std::list<std::shared_ptr<RDKDevice> > deviceList;
++
++    void onDeviceStatusChanged(AvahiClient *ac, AvahiClientState acs, void *udata)
++    {
++        std::cout << "[onDeviceStatusChanged] Device status changed  -- " << std::this_thread::get_id() << std::endl;
++        if (AVAHI_CLIENT_FAILURE == acs)
++        {
++            // Need to stop polling. Some issues with the client connection.
++            std::cout << "[onDeviceStatusChanged] Client connection failure. exiting discovery" << avahi_strerror(avahi_client_errno(ac)) << std::endl;
++            stopDiscovery();
++        }
++        std::cout << "[onDeviceStatusChanged] Exit -- " << std::this_thread::get_id() << std::endl;
++    }
++    void onServiceResolved(AvahiServiceResolver *r,
++                           AvahiIfIndex interface,
++                           AvahiProtocol protocol,
++                           AvahiResolverEvent event,
++                           const char *name,
++                           const char *type,
++                           const char *domain,
++                           const char *host_name,
++                           const AvahiAddress *address,
++                           uint16_t port,
++                           AvahiStringList *txt,
++                           AvahiLookupResultFlags flags,
++                           void *userdata)
++    {
++        std::cout << "[onServiceResolved] -- " << std::this_thread::get_id() << std::endl;
++        if (AVAHI_RESOLVER_FOUND == event)
++        {
++            char a[AVAHI_ADDRESS_STR_MAX];
++
++            avahi_address_snprint(a, sizeof(a), address);
++
++            std::shared_ptr<RDKDevice> device(new RDKDevice());
++            device->port = port;
++            device->deviceName = host_name;
++            device->ipAddress = a;
++            device->addrType = (address->proto == AVAHI_PROTO_INET ? IPV4 : IPV6);
++            deviceList.push_back(device);
++        }
++        avahi_service_resolver_free(r);
++        std::cout << "[onServiceResolved] Exit -- " << std::this_thread::get_id() << std::endl;
++    }
++
++    void onServiceDiscovery(AvahiServiceBrowser *asb,
++                            AvahiIfIndex aifIndex,
++                            AvahiProtocol aprotocol,
++                            AvahiBrowserEvent abevent,
++                            const char *name,
++                            const char *type,
++                            const char *domain,
++                            AvahiLookupResultFlags flags, void *udata)
++    {
++        std::cout << "onServiceDiscovery -- " << std::this_thread::get_id() << std::endl;
++        switch (abevent)
++        {
++        case AVAHI_BROWSER_FAILURE:
++            std::cout << "onServiceDiscovery AVAHI_BROWSER_FAILURE" << std::endl;
++            stopDiscovery();
++            break;
++        case AVAHI_BROWSER_NEW:
++            std::cout << "onServiceDiscovery AVAHI_BROWSER_NEW" << std::endl;
++            if (!(avahi_service_resolver_new(client, aifIndex, aprotocol, name, type, domain, AVAHI_PROTO_INET, (AvahiLookupFlags)0, onServiceResolved, nullptr)))
++                std::cout << "Failed to register for service resolution of " << name << ", error: " << avahi_strerror(avahi_client_errno(client)) << std::endl;
++            break;
++        case AVAHI_BROWSER_ALL_FOR_NOW:
++            std::cout << "onServiceDiscovery AVAHI_BROWSER_ALL_FOR_NOW" << std::endl;
++            break;
++        case AVAHI_BROWSER_REMOVE:
++            std::cout << "onServiceDiscovery AVAHI_BROWSER_REMOVE called " << std::endl;
++            break;
++        case AVAHI_BROWSER_CACHE_EXHAUSTED:
++            std::cout << "onServiceDiscovery AVAHI_BROWSER_CACHE_EXHAUSTED called " << std::endl;
++            break;
++        }
++        std::cout << "[onServiceDiscovery] Exit -- " << std::this_thread::get_id() << std::endl;
++    }
++
++    bool stopDiscovery()
++    {
++        std::cout << "[stopDiscovery] -- " << std::this_thread::get_id() << std::endl;
++        std::lock_guard<std::mutex> lockguard(m_stateMutex);
++        m_scanInProgress = false;
++        m_stateCond.notify_all();
++        std::cout << "[stopDiscovery] Exit -- " << std::this_thread::get_id() << std::endl;
++        return true;
++    }
++    bool initialize(const std::string &serviceName)
++    {
++
++        std::cout << "initialize" << std::endl;
++        int error = 0;
++        /* Allocate main loop object */
++        if (!(thread_poll = avahi_threaded_poll_new()))
++        {
++            std::cout << "Failed to create avahi poll object." << std::endl;
++            return m_initialized;
++        }
++        struct timeval tv;
++        const AvahiPoll *pollObj = avahi_threaded_poll_get(thread_poll);
++
++        avahi_elapse_time(&tv, DD_TIMEOUT_MILLIS, 0);
++
++        pollObj->timeout_new(
++            pollObj, &tv, [](AvahiTimeout *timeout, void *userdata)
++            {
++            std::cout << "[initialize]  timeout reached -- " << std::this_thread::get_id() << std::endl;
++            m_scanInProgress = false;
++            avahi_threaded_poll_quit(thread_poll);
++            std::cout << "[initialize]  timeout thread exit -- " << std::this_thread::get_id() << std::endl;},
++            nullptr);
++
++        /* Allocate a new client */
++        client = avahi_client_new(avahi_threaded_poll_get(thread_poll), (AvahiClientFlags)0,
++                                  onDeviceStatusChanged, NULL, &error);
++
++        /* Check wether creating the client object succeeded */
++        if (!client)
++        {
++            std::cout << "Failed to create avahi client instance." << avahi_strerror(error) << std::endl;
++            return unInitialize();
++        }
++        /* Create the service browser */
++        if (!(sb = avahi_service_browser_new(client, AVAHI_IF_UNSPEC, AVAHI_PROTO_UNSPEC, serviceName.c_str(), NULL, (AvahiLookupFlags)0, onServiceDiscovery, client)))
++        {
++            std::cout << "Failed to create service browser: " << avahi_strerror(avahi_client_errno(client)) << std::endl;
++            return unInitialize();
++        }
++        m_initialized = true;
++        std::cout << "[initialize] Exit -- " << std::this_thread::get_id() << std::endl;
++        return m_initialized;
++    }
++    int discoverDevices(std::list<std::shared_ptr<RDKDevice> > &devices, int timeoutMillis)
++    {
++
++        std::cout << "[discoverDevices] discoverDevices" << std::endl;
++        // Let us clear existing deviceList;
++        if (m_scanInProgress)
++            return DD_SCAN_ALREADY_IN_PROGRESS;
++
++        deviceList.clear();
++        // Let us put the scan in progress.
++        m_scanInProgress = true;
++        std::cout << "[discoverDevices] Starting scanning" << std::endl;
++
++        avahi_threaded_poll_start(thread_poll);
++
++        std::unique_lock<std::mutex> lock(m_stateMutex);
++        auto startTime = std::chrono::steady_clock::now();
++        auto endTime = startTime + std::chrono::milliseconds(timeoutMillis);
++
++        while (std::chrono::steady_clock::now() < endTime)
++        {
++
++            // Got a device or error occured?
++            if (!m_scanInProgress)
++            {
++                std::cout << "[discoverDevices] Got devices. breaking.." << std::this_thread::get_id() << std::endl;
++                break;
++            }
++
++            auto remainingTime = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - std::chrono::steady_clock::now());
++            if (remainingTime.count() <= 0)
++                break;
++
++            m_stateCond.wait_for(lock, remainingTime);
++        }
++        std::cout << "[discoverDevices] Total devices found " << deviceList.size() << std::endl;
++        for (std::list<std::shared_ptr<RDKDevice> >::iterator it = deviceList.begin(); it != deviceList.end(); ++it)
++            devices.push_back(*it);
++        std::cout << "[discoverDevices] Exit -- " << std::this_thread::get_id() << std::endl;
++        return deviceList.size();
++    }
++    bool unInitialize()
++    {
++        std::cout << "[unInitialize] " << std::endl;
++        if (m_scanInProgress)
++        {
++            stopDiscovery();
++        }
++        // clear any created objects
++        if (sb)
++            avahi_service_browser_free(sb);
++        if (client)
++            avahi_client_free(client);
++        if (thread_poll)
++            avahi_threaded_poll_stop(thread_poll);
++
++        m_initialized = false;
++        sb = nullptr;
++        client = nullptr;
++        thread_poll = nullptr;
++       std::cout << "[unInitialize] Exit -- " << std::this_thread::get_id() << std::endl;
++        return m_initialized;
++    }
++}
+Index: git/RIoTControl/AvahiClient.h
+===================================================================
+--- /dev/null
++++ git/RIoTControl/AvahiClient.h
+@@ -0,0 +1,62 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++#pragma once
++#include <string>
++#include <list>
++#include <mutex>
++#include <condition_variable>
++#include <iostream>
++
++namespace avahi
++{
++    extern const std::string RDK_SERVICE_NAME;
++    const int DD_TIMEOUT_MILLIS = 1000;
++    const int DD_SCAN_ALREADY_IN_PROGRESS = -1;
++
++    enum IP_ADDR_TYPE
++    {
++        IPV4,
++        IPV6
++    };
++    typedef struct _RDKDevice
++    {
++
++        _RDKDevice()
++        {
++            std::cout << "Device created." << std::endl;
++        }
++        ~_RDKDevice()
++        {
++            std::cout << "Device removed." << std::endl;
++        }
++        // No copying
++        _RDKDevice(const _RDKDevice &) = delete;
++        _RDKDevice &operator=(const _RDKDevice &) = delete;
++
++        std::string ipAddress;
++        std::string deviceName;
++        IP_ADDR_TYPE addrType;
++        uint port;
++    } RDKDevice;
++
++    bool initialize(const std::string &serviceName = RDK_SERVICE_NAME);
++    int discoverDevices(std::list<std::shared_ptr<RDKDevice> > &devices, int timeoutMillis = DD_TIMEOUT_MILLIS);
++    bool unInitialize();
++    bool stopDiscovery();
++}
+Index: git/RIoTControl/CMakeLists.txt
+===================================================================
+--- /dev/null
++++ git/RIoTControl/CMakeLists.txt
+@@ -0,0 +1,63 @@
++# If not stated otherwise in this file or this component's license file the
++# following copyright and licenses apply:
++#
++# Copyright 2020 RDK Management
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++# http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++set(PLUGIN_NAME RIoTControl)
++set(MODULE_NAME ${NAMESPACE}${PLUGIN_NAME})
++
++set(PLUGIN_NETWORK_STARTUPORDER "" CACHE STRING "To configure startup order of RIoTControl plugin")
++
++find_package(${NAMESPACE}Plugins REQUIRED)
++find_package(Avahi)
++
++add_library(${MODULE_NAME} SHARED
++        RIoTControl.cpp
++        RIoTConnector.cpp
++        AvahiClient.cpp
++        Module.cpp)
++
++find_path(RTMESSAGE_API_HEADER NAMES rtMessage.h PATH_SUFFIXES rtmessage)
++
++set(RTMESSAGE_API_HEADERS "")
++if (NOT ${RTMESSAGE_API_HEADER} STREQUAL "RTMESSAGE_API_HEADER-NOTFOUND")
++        message("Found rtMessage.h ${RTMESSAGE_API_HEADER}")
++        set(RTMESSAGE_API_HEADERS ${RTMESSAGE_API_HEADER})
++
++endif()
++
++set(RTMESSAGE_LIBRARIES "")
++find_library(RTMESSAGE_LIBRARY NAMES rtMessage)
++if (NOT ${RTMESSAGE_LIBRARY} STREQUAL "RTMESSAGE_LIBRARY-NOTFOUND")
++        set(RTMESSAGE_LIBRARIES ${RTMESSAGE_LIBRARY})
++endif()
++
++list(APPEND CMAKE_MODULE_PATH
++        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
++set_source_files_properties(
++	RIoTControl.cpp
++        PROPERTIES COMPILE_FLAGS "-fexceptions")
++
++set_target_properties(${MODULE_NAME} PROPERTIES
++        CXX_STANDARD 11
++        CXX_STANDARD_REQUIRED YES)
++
++target_include_directories(${MODULE_NAME} PRIVATE ../helpers ${RTMESSAGE_API_HEADERS})
++target_link_libraries(${MODULE_NAME} PRIVATE ${NAMESPACE}Plugins::${NAMESPACE}Plugins ${RTMESSAGE_LIBRARIES} ${AVAHI_CLIENT_LIBRARIES} ${AVAHI_COMMON_LIBRARIES})
++
++install(TARGETS ${MODULE_NAME}
++        DESTINATION lib/${STORAGE_DIRECTORY}/plugins)
++
++write_config(${PLUGIN_NAME})
+Index: git/RIoTControl/Module.cpp
+===================================================================
+--- /dev/null
++++ git/RIoTControl/Module.cpp
+@@ -0,0 +1,22 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#include "Module.h"
++
++MODULE_NAME_DECLARATION(BUILD_REFERENCE)
+Index: git/RIoTControl/Module.h
+===================================================================
+--- /dev/null
++++ git/RIoTControl/Module.h
+@@ -0,0 +1,29 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#pragma once
++#ifndef MODULE_NAME
++#define MODULE_NAME Plugin_RIoTControl
++#endif
++
++#include <plugins/plugins.h>
++#include <tracing/tracing.h>
++
++#undef EXTERNAL
++#define EXTERNAL
+Index: git/RIoTControl/RIoTConnector.cpp
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTConnector.cpp
+@@ -0,0 +1,209 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#include <string>
++#include <list>
++#include <memory>
++#include <iostream>
++#include "rtMessage.h"
++
++#include "RIoTConnector.h"
++#define RBUS_METHOD_GETDEVICES "GetAvailableDevices"
++#define RBUS_METHOD_GETDEVICEPROPERTIES "GetDeviceProperties"
++#define RBUS_METHOD_GETDEVICEPROPERTY "GetDeviceProperty"
++#define RBUS_METHOD_SENDCOMMAND "SendCommand"
++
++#define RTMESSAGE_TIMEOUT_MILLIS 2000
++namespace WPEFramework
++{
++    namespace iotbridge
++    {
++
++
++
++        bool RIoTConnector::initializeIPC(const std::string &remoteAddr)
++        {
++            std::cout << "[RIoTConnector][initializeIPC]Connecting to remote server " << remoteAddr << std::endl;
++            rtConnStatus = rtConnection_Create(&con, "RIoT", remoteAddr.c_str());
++            std::cout << "[RIoTConnector][initializeIPC]Connection status " << rtConnStatus << std::endl;
++            return rtConnStatus == RT_OK ? true : false;
++        }
++
++        void RIoTConnector::cleanupIPC()
++        {
++            if (RT_OK == rtConnStatus)
++                rtConnection_Destroy(con);
++            rtConnStatus = RT_NO_CONNECTION;
++        }
++        int RIoTConnector::getDeviceList(std::list<std::shared_ptr<IOTDevice> > &deviceList)
++        {
++            int count = -1;
++            std::cout << "[RIoTConnector][getDeviceList] Connection status  " << rtConnStatus << std::endl;
++            if (RT_OK != rtConnStatus)
++                return count;
++
++            rtError result;
++            rtMessage res;
++            rtMessage req;
++
++            rtMessage_Create(&req);
++            rtMessage_SetSendTopic(req, "RIoT");
++
++            result = rtConnection_SendRequest(con, req, RBUS_METHOD_GETDEVICES, &res, RTMESSAGE_TIMEOUT_MILLIS);
++            std::cout << "[RIoTConnector][getDeviceList] RPC returns " << rtStrError(result) << std::endl;
++            if (RT_OK == result)
++            {
++                char *entry;
++                uint32_t outLen;
++                rtMessage_ToString(res, &entry, &outLen);
++                std::cout << "[RIoTConnector][getDeviceList]Returning the response " << entry << std::endl;
++                free(entry);
++                rtMessage_GetArrayLength(res, "devices", &count);
++                std::cout << "[RIoTConnector][getDeviceList] array count " << count << std::endl;
++
++                for (int i = 0; i < count; i++)
++                {
++                    std::shared_ptr<IOTDevice> device(new IOTDevice());
++
++                    rtMessage devEntry;
++                    result = rtMessage_GetMessageItem(res, "devices", i, &devEntry);
++
++                    rtMessage_ToString(devEntry, &entry, &outLen);
++                    std::cout << "[RIoTConnector][getDeviceList]Processing device " << entry << std::endl;
++                    free(entry);
++
++                    rtMessage_GetString(devEntry, "name", (const char **)&entry);
++                    device->deviceName = entry;
++
++                    rtMessage_GetString(devEntry, "id", (const char **)&entry);
++                    device->deviceId = entry;
++
++                    rtMessage_GetString(devEntry, "class", (const char **)&entry);
++                    device->devType = entry;
++
++                    deviceList.push_back(device);
++                }
++                std::cout << "[RIoTConnector][getDeviceList] Done " << std::endl;
++                rtMessage_Release(res);
++            }
++            else
++            {
++                std::cout << "[RIoTConnector][getDeviceList] rtConnection_SendRequest failed   " << std::endl;
++            }
++            std::cout << "[RIoTConnector][getDeviceList] Total count " << deviceList.size() << std::endl;
++            rtMessage_Release(req);
++
++            return count;
++        }
++        int RIoTConnector::getDeviceProperties(const std::string &uuid, std::list<std::string> &propList)
++        {
++            int count = -1;
++
++            if (RT_OK != rtConnStatus)
++                return count;
++            rtError err;
++            rtMessage res, req;
++            rtMessage_Create(&req);
++            rtMessage_SetString(req, "deviceId", uuid.c_str());
++
++            rtMessage_SetSendTopic(req, "RIoT");
++            err = rtConnection_SendRequest(con, req, RBUS_METHOD_GETDEVICEPROPERTIES, &res, RTMESSAGE_TIMEOUT_MILLIS);
++                std::cout << "[RIoTConnector][getDeviceProperties]RPC returns " << rtStrError(err) << std::endl;
++            if (RT_OK == err)
++            {
++
++                char *entry;
++                uint32_t outLen;
++                rtMessage_ToString(res, &entry, &outLen);
++                std::cout << "[RIoTConnector][getDeviceProperties]Returning the response " << entry << std::endl;
++                free(entry);
++
++                rtMessage_GetArrayLength(res, "properties", &count);
++                std::cout << "[RIoTConnector][getDeviceProperties] array count " << count << std::endl;
++
++                for (int i = 0; i < count; i++)
++                {
++                    char *entry;
++                    rtMessage_GetStringItem(res, "properties", i, (const char **)&entry);
++                    propList.push_back(entry);
++                }
++                rtMessage_Release(res);
++            }
++            rtMessage_Release(req);
++            return count;
++        }
++        std::string RIoTConnector::getDeviceProperty(const std::string &uuid, const std::string &propertyName)
++        {
++            std::string value;
++
++            if (RT_OK != rtConnStatus)
++                return "";
++
++            rtError err;
++            rtMessage res;
++            rtMessage req;
++
++            rtMessage_Create(&req);
++            rtMessage_SetSendTopic(req, "RIoT");
++            rtMessage_SetString(req, "deviceId", uuid.c_str());
++            rtMessage_SetString(req, "property", propertyName.c_str());
++            err = rtConnection_SendRequest(con, req, RBUS_METHOD_GETDEVICEPROPERTY, &res, RTMESSAGE_TIMEOUT_MILLIS);
++            std::cout << "[RIoTConnector][getDeviceProperty]RPC returns " << rtStrError(err) << std::endl;
++
++            if (RT_OK == err)
++            {
++                char *entry;
++                rtMessage_GetString(res, "value", (const char **)&entry);
++                value = entry;
++                rtMessage_Release(res);
++            }
++
++            rtMessage_Release(req);
++            return value;
++        }
++        int RIoTConnector::sendCommand(const std::string &uuid, const std::string &cmd)
++        {
++            int status = -1;
++
++            if (RT_OK != rtConnStatus)
++                return status;
++
++            rtError err;
++            rtMessage res;
++            rtMessage req;
++
++            rtMessage_Create(&req);
++            rtMessage_SetSendTopic(req, "RIoT");
++            rtMessage_SetString(req, "deviceId", uuid.c_str());
++            rtMessage_SetString(req, "command", cmd.c_str());
++            err = rtConnection_SendRequest(con, req, RBUS_METHOD_SENDCOMMAND, &res, RTMESSAGE_TIMEOUT_MILLIS);
++            std::cout << "[RIoTConnector][sendCommand] RPC returns " << rtStrError(err) << std::endl;
++
++            if (RT_OK == err)
++            {
++                rtMessage_Release(res);
++                status = 0;
++            }
++
++            rtMessage_Release(req);
++            return status;
++        }
++
++    } // namespace iotbridge
++} // namespace wpeframework
+Index: git/RIoTControl/RIoTConnector.h
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTConnector.h
+@@ -0,0 +1,55 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#pragma once
++#include <string>
++#include <list>
++#include <memory>
++#include "rtConnection.h"
++namespace WPEFramework
++{
++    namespace iotbridge
++    {
++        typedef struct _IOTDevice
++        {
++            std::string deviceName;
++            std::string deviceId;
++            std::string devType;
++        } IOTDevice;
++
++        class RIoTConnector
++        {
++
++        private:
++            rtConnection con;
++            rtError rtConnStatus;
++
++        public:
++        RIoTConnector():con(nullptr),rtConnStatus(RT_NO_CONNECTION){}
++
++            bool initializeIPC(const std::string &remoteAddr);
++            void cleanupIPC();
++
++            int getDeviceList(std::list<std::shared_ptr<IOTDevice> > &deviceList);
++            int getDeviceProperties(const std::string &uuid, std::list<std::string> &propList);
++            std::string getDeviceProperty(const std::string &uuid, const std::string &propertyName);
++            int sendCommand(const std::string &uuid, const std::string &cmd);
++        };
++    }
++}
+Index: git/RIoTControl/RIoTControl.config
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTControl.config
+@@ -0,0 +1,7 @@
++set (autostart ${PLUGIN_RIOTCONTROL_AUTOSTART})
++set (preconditions Platform)
++set (callsign "org.rdk.RIoTControl")
++
++if(PLUGIN_RIOTCONTROL_STARTUPORDER)
++set (startuporder ${PLUGIN_RIOTCONTROL_STARTUPORDER})
++endif()
+Index: git/RIoTControl/RIoTControl.cpp
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTControl.cpp
+@@ -0,0 +1,260 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#include "RIoTControl.h"
++#include "UtilsJsonRpc.h"
++#include "AvahiClient.h"
++#include "UtilsString.h"
++#include <sstream>
++#define API_VERSION_NUMBER_MAJOR 1
++#define API_VERSION_NUMBER_MINOR 0
++#define API_VERSION_NUMBER_PATCH 0
++
++namespace WPEFramework
++{
++    namespace
++    {
++
++        static Plugin::Metadata<Plugin::RIoTControl> metadata(
++            // Version (Major, Minor, Patch)
++            API_VERSION_NUMBER_MAJOR, API_VERSION_NUMBER_MINOR, API_VERSION_NUMBER_PATCH,
++            // Preconditions
++            {},
++            // Terminations
++            {},
++            // Controls
++            {});
++    }
++
++    namespace Plugin
++    {
++
++        std::string getRemoteAddress()
++        {
++            if (avahi::initialize())
++            {
++                std::list<std::shared_ptr<avahi::RDKDevice> > devices;
++                if (avahi::discoverDevices(devices) > 0)
++                {
++                    // Find the one with ipv4 address and return
++                    for (std::list<std::shared_ptr<avahi::RDKDevice> >::iterator it = devices.begin(); it != devices.end(); ++it)
++                    {
++                        std::shared_ptr<avahi::RDKDevice> device = *it;
++                        std::cout << "Found IOT Gateway device " << device->ipAddress << ":" << device->port << std::endl;
++                        if (device->addrType == avahi::IP_ADDR_TYPE::IPV4)
++                        {
++                            std::cout << "Found ipv4 device " << device->ipAddress << ":" << device->port << std::endl;
++                            return "tcp://" + device->ipAddress + ":" + std::to_string(device->port);
++                        }
++                    }
++                }
++                else
++                {
++                    std::cout << " Failed to identify RDK IoT Gateway." << std::endl;
++                }
++                avahi::unInitialize();
++                std::cout << " Failed to identify IPV4 RDK IoT Gateway." << std::endl;
++            }
++            else
++            {
++                std::cout << " Failed to initialize avahi " << std::endl;
++            }
++
++            return "";
++        }
++
++        SERVICE_REGISTRATION(RIoTControl, API_VERSION_NUMBER_MAJOR, API_VERSION_NUMBER_MINOR, API_VERSION_NUMBER_PATCH);
++
++        RIoTControl::RIoTControl()
++            : PluginHost::JSONRPC(), m_apiVersionNumber(API_VERSION_NUMBER_MAJOR), riotConn(nullptr),
++              _job(Core::ProxyType<Job>::Create(this)), connectedToRemote(false)
++        {
++            Register("refreshIoTBridgeConnection", &RIoTControl::refreshIoTBridgeConnection, this);
++            Register("getAvailableDevices", &RIoTControl::getAvailableDevices, this);
++            Register("getDeviceProperties", &RIoTControl::getDeviceProperties, this);
++            Register("getDeviceProperty", &RIoTControl::getDeviceProperty, this);
++            Register("sendCommand", &RIoTControl::sendCommand, this);
++        }
++
++        RIoTControl::~RIoTControl()
++        {
++        }
++
++        const string RIoTControl::Initialize(PluginHost::IShell * /* service */)
++        {
++            riotConn = new iotbridge::RIoTConnector();
++            Core::IWorkerPool::Instance().Submit(Core::proxy_cast<Core::IDispatchType<void> >(_job));
++            return "";
++        }
++        void RIoTControl::Deinitialize(PluginHost::IShell * /* service */)
++        {
++            std::cout << " [RIoTControl::Deinitialize]" << std::endl;
++            Core::IWorkerPool::Instance().Revoke(Core::proxy_cast<Core::IDispatchType<void> >(_job));
++            std::cout << " [RIoTControl::Deinitialize] Clearing IPC Channel." << std::endl;
++            riotConn->cleanupIPC();
++            delete riotConn;
++            riotConn = nullptr;
++
++            connectedToRemote = false;
++            remote_addr = "";
++        }
++        string RIoTControl::Information() const
++        {
++            return (string());
++        }
++
++        bool RIoTControl::connectToRemote()
++        {
++            std::cout << "[RIoTControl::connectToRemote] Starting worker thread..." << std::endl;
++
++            if (remote_addr.empty())
++            {
++                remote_addr = getRemoteAddress();
++            }
++
++            if (!remote_addr.empty())
++                connectedToRemote = riotConn->initializeIPC(remote_addr);
++            std::cout << "[RIoTControl::connectToRemote] completed .Remote address: " << remote_addr.c_str() << std::endl;
++            return connectedToRemote;
++        }
++        uint32_t RIoTControl::refreshIoTBridgeConnection(const JsonObject &parameters, JsonObject &response)
++        {
++
++            if (!connectedToRemote)
++                connectToRemote();
++
++            response["message"] = connectedToRemote ? "Connected to IoT Gateway" : "Failed to discover IoT Gateway";
++
++            returnResponse(connectedToRemote);
++        }
++        // Supported methods
++        uint32_t RIoTControl::getAvailableDevices(const JsonObject &parameters, JsonObject &response)
++        {
++            bool success = false;
++            if (connectedToRemote)
++            {
++                std::list<std::shared_ptr<WPEFramework::iotbridge::IOTDevice> > deviceList;
++                JsonArray devArray;
++                if (riotConn->getDeviceList(deviceList) > 0)
++                {
++
++                    for (const auto &device : deviceList)
++                    {
++                        JsonObject deviceObj;
++                        deviceObj["name"] = device->deviceName;
++                        deviceObj["uuid"] = device->deviceId;
++                        deviceObj["type"] = device->devType;
++                        devArray.Add(deviceObj);
++                    }
++                }
++                response["devices"] = devArray;
++                success = true;
++            }
++            else
++            {
++                response["message"] = "Failed to connect to IoT Gateway";
++            }
++            returnResponse(success);
++        }
++
++        uint32_t RIoTControl::getDeviceProperties(const JsonObject &parameters, JsonObject &response)
++        {
++            bool success = false;
++
++            returnIfParamNotFound(parameters, "deviceId");
++
++            if (connectedToRemote)
++            {
++                using Utils::String::trim;
++
++                std::list<std::string> properties;
++                std::string uuid = parameters["deviceId"].String();
++
++                riotConn->getDeviceProperties(uuid, properties);
++                std::cout << " Value returned is " << properties.size() << std::endl;
++
++                JsonObject propObj;
++                for (std::string const &property : properties)
++                {
++
++                    std::stringstream stream(property);
++                    std::string key, value;
++                    std::getline(stream, key, '=');
++                    std::getline(stream, value, '=');
++                    trim(key);
++                    trim(value);
++                    propObj[key.c_str()] = value;
++                }
++
++                response["properties"] = propObj;
++
++                success = true;
++            }
++            else
++            {
++                response["message"] = "Failed to connect to IoT Gateway";
++                std::cout << "Failed to connect to IoT Gateway" << std::endl;
++            }
++
++            returnResponse(success);
++        }
++        uint32_t RIoTControl::getDeviceProperty(const JsonObject &parameters, JsonObject &response)
++        {
++            bool success = false;
++            returnIfParamNotFound(parameters, "deviceId");
++            returnIfParamNotFound(parameters, "propName");
++
++            if (connectedToRemote)
++            {
++                std::string uuid = parameters["deviceId"].String();
++                std::string prop = parameters["propName"].String();
++                std::string propVal = riotConn->getDeviceProperty(uuid, prop);
++                response["value"] = propVal;
++                success = true;
++            }
++            else
++            {
++                response["message"] = "Failed to connect to IoT Gateway";
++            }
++
++            returnResponse(success);
++        }
++        uint32_t RIoTControl::sendCommand(const JsonObject &parameters, JsonObject &response)
++        {
++            bool success = false;
++            returnIfParamNotFound(parameters, "deviceId");
++            returnIfParamNotFound(parameters, "command");
++
++            if (connectedToRemote)
++            {
++                std::string uuid = parameters["deviceId"].String();
++                std::string cmd = parameters["command"].String();
++                if (0 == riotConn->sendCommand(uuid, cmd))
++                    success = true;
++            }
++            else
++            {
++                response["message"] = "Failed to connect to IoT Gateway";
++            }
++
++            returnResponse(success);
++        }
++
++    } // namespace Plugin
++} // namespace WPEFramework
+Index: git/RIoTControl/RIoTControl.h
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTControl.h
+@@ -0,0 +1,107 @@
++/**
++ * If not stated otherwise in this file or this component's LICENSE
++ * file the following copyright and licenses apply:
++ *
++ * Copyright 2020 RDK Management
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ **/
++
++#pragma once
++
++#include <string>
++#include <atomic>
++
++#include "Module.h"
++#include "RIoTConnector.h"
++namespace WPEFramework
++{
++    namespace Plugin
++    {
++        // This is a server for a JSONRPC communication channel.
++        // For a plugin to be capable to handle JSONRPC, inherit from PluginHost::JSONRPC.
++        // By inheriting from this class, the plugin realizes the interface PluginHost::IDispatcher.
++        // This realization of this interface implements, by default, the following methods on this plugin
++        // - exists
++        // - register
++        // - unregister
++        // Any other methood to be handled by this plugin  can be added can be added by using the
++        // templated methods Register on the PluginHost::JSONRPC class.
++        // As the registration/unregistration of notifications is realized by the class PluginHost::JSONRPC,
++        // this class exposes a public method called, Notify(), using this methods, all subscribed clients
++        // will receive a JSONRPC message as a notification, in case this method is called.
++        class RIoTControl : public PluginHost::IPlugin, public PluginHost::JSONRPC
++        {
++        private:
++            class Job : public Core::IDispatch
++            {
++            public:
++                Job() = delete;
++                Job(const Job &) = delete;
++                Job &operator=(const Job &) = delete;
++
++                Job(RIoTControl *parent)
++                    : _parent(*parent)
++                {
++                }
++                ~Job() override = default;
++
++            public:
++                void Dispatch() override
++                {
++                    _parent.connectToRemote();
++                }
++
++            private:
++                RIoTControl &_parent;
++            };
++
++        private:
++            // We do not allow this plugin to be copied !!
++            RIoTControl(const RIoTControl &) = delete;
++            RIoTControl &operator=(const RIoTControl &) = delete;
++
++            int m_apiVersionNumber;
++            std::string remote_addr;
++            iotbridge::RIoTConnector *riotConn;
++
++            // Available functions
++            uint32_t refreshIoTBridgeConnection(const JsonObject &parameters, JsonObject &response);
++            uint32_t getAvailableDevices(const JsonObject &parameters, JsonObject &response);
++            uint32_t getDeviceProperties(const JsonObject &parameters, JsonObject &response);
++            uint32_t getDeviceProperty(const JsonObject &parameters, JsonObject &response);
++            uint32_t sendCommand(const JsonObject &parameters, JsonObject &response);
++
++            bool connectToRemote();
++            bool initializeIPC();
++
++            const Core::ProxyType<Job> _job;
++            bool connectedToRemote;
++
++        public:
++            RIoTControl();
++            virtual ~RIoTControl();
++
++            // Build QueryInterface implementation, specifying all possible interfaces to be returned.
++            BEGIN_INTERFACE_MAP(RIoTControl)
++            INTERFACE_ENTRY(PluginHost::IPlugin)
++            INTERFACE_ENTRY(PluginHost::IDispatcher)
++            END_INTERFACE_MAP
++
++            // IPlugin methods
++            virtual const std::string Initialize(PluginHost::IShell *service) override;
++            virtual void Deinitialize(PluginHost::IShell *service) override;
++            virtual std::string Information() const override;
++        };
++    } // namespace Plugin
++} // namespace WPEFramework
+Index: git/RIoTControl/RIoTControl.json
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTControl.json
+@@ -0,0 +1,9 @@
++{
++ "locator":"libWPEFrameworkRIoTControl.so",
++ "classname":"RIoTControl",
++ "precondition":[
++  "Platform"
++ ],
++ "callsign":"org.rdk.RIoTControl",
++ "autostart":true
++}
+\ No newline at end of file
+Index: git/RIoTControl/RIoTControlPlugin.json
+===================================================================
+--- /dev/null
++++ git/RIoTControl/RIoTControlPlugin.json
+@@ -0,0 +1,13 @@
++{
++  "$schema": "https://raw.githubusercontent.com/rdkcentral/rdkservices/main/Tools/json_generator/schemas/plugin.schema.json",
++  "info": {
++    "title": "RIoTControl Plugin",
++    "callsign": "org.rdk.RIoTControl",
++    "locator": "libWPEFrameworkRIoTControl.so",
++    "status": "production",
++    "description": "The `RIoTControl` plugin allows you to control IoT devices in your local network."
++  },
++  "interface": {
++    "$ref": "RIoTControl.json#"
++  }
++}
+\ No newline at end of file
