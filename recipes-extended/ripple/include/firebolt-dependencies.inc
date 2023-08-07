@@ -430,4 +430,5 @@ SRC_URI += " \
     crate://crates.io/wiremock/0.5.17 \
     crate://crates.io/ws2_32-sys/0.2.1 \
     crate://crates.io/yaml-rust/0.4.5 \
+    crate://crates.io/sd-notify/0.4.1 \
     "
