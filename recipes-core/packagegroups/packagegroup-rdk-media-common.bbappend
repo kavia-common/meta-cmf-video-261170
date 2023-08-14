@@ -1,4 +1,5 @@
 RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURES', 'apparmor', 'apparmor', '', d)}"
 RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURES', 'DOBBY_CONTAINERS', 'rdkservice-lisa', '', d)}"
 RDEPENDS_packagegroup-rdk-media-common += " tzdata "
+RDEPENDS_packagegroup-rdk-media-common += " tzcode "
 RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURES', 'ripple2.0', 'firebolt', '', d)}"
