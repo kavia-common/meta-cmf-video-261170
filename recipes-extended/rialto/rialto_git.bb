@@ -3,8 +3,8 @@ LICENSE  = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=327e572d11c37963726ba0b02d30cf2c"
 
 SRC_URI = "${CMF_GITHUB_ROOT}/rialto;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MASTER_BRANCH}"
-# 30 May 2023 or head
-SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rialto_head', '${AUTOREV}', '2396a57f68fdf2ed64a6907748ead95f7ded7e64', d)}"
+# 9 Aug 2023 or head
+SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rialto_head', '${AUTOREV}', '4bf6724bacc38ef380e90cddf143fc5ca7e689d4', d)}"
 
 DEPENDS = "protobuf protobuf-native"
 
@@ -35,7 +35,6 @@ FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
 SRC_URI += "file://rialto-servermanager-sim.service"
 SRC_URI += "file://rialto.default-env"
 SRC_URI_append_rpi = " file://0001-no-vp9-on-rpi.patch;apply=no"
-SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'rialto_head', '',' file://0001-wayland-display-for-server.patch;apply=no', d)}"
 # we need to patch to code for rialto
 do_rialto_rpi_patches() {
     cd ${S}
@@ -44,13 +43,6 @@ do_rialto_rpi_patches() {
             bbnote "Patching 0001-no-vp9-on-rpi.patch"
             patch -p1 < ${WORKDIR}/0001-no-vp9-on-rpi.patch
             touch rpi_patch_applied
-        fi
-    fi
-    if [ -e ${WORKDIR}/0001-wayland-display-for-server.patch ]; then
-        if [ ! -e wdis_patch_applied ]; then
-            bbnote "Patching 0001-wayland-display-for-server.patch"
-            patch -p1 < ${WORKDIR}/0001-wayland-display-for-server.patch
-            touch wdis_patch_applied
         fi
     fi
 }
