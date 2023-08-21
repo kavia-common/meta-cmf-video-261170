@@ -3,7 +3,6 @@ FILESEXTRAPATHS_prepend := "${THISDIR}/${PN}:"
 
 # the default t4h remote.
 SRC_URI += "file://rdkshell_keymapping.json"
-SRC_URI += " file://Cobalt-crash-container-fix-thunderR4.patch"
 EXTRA_OECMAKE += " -DUMASK=001 "
 
 #Added for compilation error for undefined referrence
