@@ -9,3 +9,6 @@ DISTRO_FEATURES_append = " apparmor"
 
 #Ripple 2.0 support for firebolt API support RDKVREL-5
 DISTRO_FEATURES_append = " ripple2.0"
+
+# Device Automation Bus support for YT24
+DISTRO_FEATURES_append = " enable-dab"
