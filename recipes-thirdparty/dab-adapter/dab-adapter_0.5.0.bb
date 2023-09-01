@@ -8,10 +8,10 @@ inherit cargo
 # how to get dab-adapter could be as easy as but default to a git checkout:
 # SRC_URI += "crate://crates.io/dab-adapter/0.5.0"
 SRC_URI += "git://github.com/device-automation-bus/dab-adapter-rs.git;protocol=https;nobranch=1;branch=main"
-SRCREV = "04c7355fbd220c70fd101def4dfc6a30d5be10df"
+SRCREV = "ec530500cbc567caf787b15b579cc2799135c5a7"
 S = "${WORKDIR}/git"
 CARGO_SRC_DIR = ""
-PV:append = ".AUTOINC+04c7355fbd"
+PV:append = ".AUTOINC+ec530500cb"
 
 # please note if you have entries that do not begin with crate://
 # you must change them to how that package can be fetched
@@ -51,6 +51,7 @@ SRC_URI += " \
     crate://crates.io/bit_field/0.10.2 \
     crate://crates.io/bitflags/0.9.1 \
     crate://crates.io/bitflags/1.3.2 \
+    crate://crates.io/bitflags/2.4.0 \
     crate://crates.io/block-buffer/0.10.4 \
     crate://crates.io/block-buffer/0.9.0 \
     crate://crates.io/blocking/1.3.1 \
@@ -129,7 +130,7 @@ SRC_URI += " \
     crate://crates.io/failure_derive/0.1.8 \
     crate://crates.io/fastrand/1.9.0 \
     crate://crates.io/fdeflate/0.3.0 \
-    crate://crates.io/filetime/0.2.21 \
+    crate://crates.io/filetime/0.2.22 \
     crate://crates.io/flate2/1.0.25 \
     crate://crates.io/flume/0.10.14 \
     crate://crates.io/flume/0.9.2 \
@@ -199,8 +200,8 @@ SRC_URI += " \
     crate://crates.io/jpeg-decoder/0.3.0 \
     crate://crates.io/js-sys/0.3.61 \
     crate://crates.io/kernel32-sys/0.2.2 \
-    crate://crates.io/kqueue-sys/1.0.3 \
-    crate://crates.io/kqueue/1.0.7 \
+    crate://crates.io/kqueue-sys/1.0.4 \
+    crate://crates.io/kqueue/1.0.8 \
     crate://crates.io/kv-log-macro/1.0.7 \
     crate://crates.io/lazy_static/1.4.0 \
     crate://crates.io/lazycell/1.3.0 \
@@ -239,7 +240,7 @@ SRC_URI += " \
     crate://crates.io/neli/0.5.3 \
     crate://crates.io/nix/0.23.2 \
     crate://crates.io/nom/7.1.3 \
-    crate://crates.io/notify/6.0.1 \
+    crate://crates.io/notify/6.1.1 \
     crate://crates.io/num-derive/0.3.3 \
     crate://crates.io/num-integer/0.1.45 \
     crate://crates.io/num-rational/0.4.1 \
@@ -256,6 +257,8 @@ SRC_URI += " \
     crate://crates.io/openssl-probe/0.1.5 \
     crate://crates.io/openssl-sys/0.9.85 \
     crate://crates.io/os_str_bytes/6.5.0 \
+    crate://crates.io/paho-mqtt-sys/0.8.1 \
+    crate://crates.io/paho-mqtt/0.12.1 \
     crate://crates.io/parking/2.1.0 \
     crate://crates.io/parking_lot/0.11.2 \
     crate://crates.io/parking_lot/0.12.1 \
@@ -304,6 +307,7 @@ SRC_URI += " \
     crate://crates.io/rayon/1.7.0 \
     crate://crates.io/rdrand/0.4.0 \
     crate://crates.io/redox_syscall/0.2.16 \
+    crate://crates.io/redox_syscall/0.3.5 \
     crate://crates.io/regex-syntax/0.5.6 \
     crate://crates.io/regex-syntax/0.6.29 \
     crate://crates.io/regex/0.2.11 \
@@ -460,25 +464,18 @@ SRC_URI += " \
     crate://crates.io/windows_x86_64_msvc/0.48.0 \
     crate://crates.io/winnow/0.4.1 \
     crate://crates.io/zune-inflate/0.2.53 \
-    git://github.com/denisyuji/paho.mqtt.rust.git;protocol=https;nobranch=1;name=paho-mqtt-sys;destsuffix=paho-mqtt-sys \
-    git://github.com/denisyuji/paho.mqtt.rust.git;protocol=https;nobranch=1;name=paho-mqtt;destsuffix=paho-mqtt \
 "
 
-SRCREV_FORMAT .= "_paho-mqtt"
-SRCREV_paho-mqtt = "fix-v0.11.1-cmake1.49"
-EXTRA_OECARGO_PATHS += "${WORKDIR}/paho-mqtt"
-SRCREV_FORMAT .= "_paho-mqtt-sys"
-SRCREV_paho-mqtt-sys = "fix-v0.11.1-cmake1.49"
-EXTRA_OECARGO_PATHS += "${WORKDIR}/paho-mqtt-sys"
+
 
 # FIXME: update generateme with the real MD5 of the license file
 LIC_FILES_CHKSUM = " \
-    file://MIT OR Apache-2.0;md5=generateme \
+    file://LICENSE;md5=86d3f3a95c324c9479bd8986968f4327 \
 "
 
 SUMMARY = "Enables compatibility of devices based on Reference Design Kit (RDK) with DAB (get-dab.com)"
-HOMEPAGE = "https://gitlab.collabora.com/collabora/dab-rdk-adapter"
-LICENSE = "MIT | Apache-2.0 & EPL-1.0 & EDL-1.0"
+HOMEPAGE = "https://github.com/device-automation-bus/dab-adapter-rs/"
+LICENSE = "MIT OR Apache-2.0"
 
 # includes this file if it exists but does not fail
 # this is useful for anything you may want to override from
