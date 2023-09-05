@@ -5,18 +5,7 @@ SRC_URI += " git://github.com/rdkcentral/rdkservices.git;protocol=https;branch=m
 SRC_URI += " file://0001-RDKCOM-2201-RDKService-plugin-config-configurable.patch"
 SRC_URI += " file://warehouse-rdkservices.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'tinyrdk', ' file://0002-Listen-to-keyevents.patch','', d)}"
-SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch;apply=no"
-
-do_rdkservices_patches() {
-    cd ${S}
-    if [ ! -e patch_applied ]; then
-        bbnote "Patching 0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch"
-        patch -p1 < ${WORKDIR}/0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch
-        touch patch_applied
-    fi
-}
-
-addtask rdkservices_patches after do_unpack before do_configure
+SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices
