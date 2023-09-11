@@ -60,6 +60,13 @@ do_xdialserver_patches() {
 }
 addtask xdialserver_patches after do_unpack before do_configure
 
+###Logging changes
+inherit systemd syslog-ng-config-gen
+SYSLOG-NG_FILTER = "xdial"
+SYSLOG-NG_SERVICE_xdial = "xdial.service"
+SYSLOG-NG_DESTINATION_xdial = "xdial.log"
+SYSLOG-NG_LOGRATE_xdial = "low"
+
 inherit systemd coverity cmake
 
 DEPENDS += "openssl c-ares curl util-linux glib-2.0 pxcore-libnode wpeframework wpeframework-clientlibraries wpeframework-interfaces iarmmgrs libxml2 libsoup-2.4 gssdp"
