@@ -55,6 +55,10 @@ PACKAGECONFIG_append = " ${@bb.utils.contains('DISTRO_FEATURES', 'rialto', 'rial
 
 PACKAGECONFIG_remove = "${@bb.utils.contains('DISTRO_FEATURES', 'ctrlm', '', 'remotecontrol', d)}"
 
+EXTRA_OECMAKE += " \
+    -DPLUGIN_SYSTEMSERVICE_STARTUPORDER=2 \
+    "
+
 DEPENDS_remove_ipclient = "audiocapturemgr"
 DEPENDS_remove_ipclient = "storagemanager"
 
