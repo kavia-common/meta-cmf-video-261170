@@ -1,1 +1,3 @@
 SRCREV = "${AUTOREV}"
+
+inherit coverity
