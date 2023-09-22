@@ -1,3 +1,4 @@
+DEPENDS += "avahi"
 DEPENDS_remove = "authservice"
 
 PACKAGECONFIG_remove = "lostfound"
