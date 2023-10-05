@@ -9,7 +9,7 @@ SRCREV = "${AUTOREV}"
 SRC_URI += "${CMF_GIT_ROOT}/rdk/components/generic/ermgr;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GIT_BRANCH}"
 
 DEPENDS = "essos"
-inherit autotools pkgconfig systemd syslog-ng-config-gen
+inherit autotools pkgconfig systemd syslog-ng-config-gen coverity
 
 SYSLOG-NG_FILTER = "wpeframework"
 SYSLOG-NG_SERVICE_wpeframework = "ermgr.service"
