@@ -14,3 +14,6 @@ DISTRO_FEATURES_append = " ripple2.0"
 
 # Device Automation Bus support for YT24
 DISTRO_FEATURES_append = " enable-dab"
+
+# Build tip of rialto
+DISTRO_FEATURES_append = " rialto_head"
