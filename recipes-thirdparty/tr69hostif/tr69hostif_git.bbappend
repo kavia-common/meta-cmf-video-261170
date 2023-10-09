@@ -8,7 +8,6 @@ DEPENDS_append_hybrid = " netsrvmgr"
 RDEPENDS_${PN}_append_hybrid += " netsrvmgr"
 
 DEPENDS_remove_ipclient = "storagemanager"
-DEPENDS_remove_ipclient = "tr69agent-headers"
 
 CPPFLAGS_remove_ipclient = "-DMEDIA_CLIENT"
 
