@@ -46,7 +46,17 @@ do_install_append_client() {
     fi
 }
 
+do_install_append_hybrid() {
+  install -m 0644 ${S}/../systemd_units/dnsmerge-udhcpc.path ${D}${systemd_unitdir}/system
+  install -m 0644 ${S}/../systemd_units/dnsmerge-upnp.path ${D}${systemd_unitdir}/system
+  install -m 0644 ${S}/../systemd_units/dnsmerge@.service ${D}${systemd_unitdir}/system
+}
+
 SYSTEMD_SERVICE_${PN}_remove_client = "virtual-moca-iface.service"
 SYSTEMD_SERVICE_${PN} += "container-setup.service"
+
+SYSTEMD_SERVICE_${PN}_append_hybrid = " dnsmerge-udhcpc.path"
+SYSTEMD_SERVICE_${PN}_append_hybrid = " dnsmerge-upnp.path"
+SYSTEMD_SERVICE_${PN}_append_hybrid = " dnsmerge@.service"
 
 FILES_${PN} += "/home/root/authService/"
