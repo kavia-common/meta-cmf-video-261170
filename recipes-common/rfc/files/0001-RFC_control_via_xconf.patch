@@ -1,16 +1,27 @@
+From 4c1ba6e141f1391bfc7fdb370305f1e0c121a3b8 Mon Sep 17 00:00:00 2001
+From: Jenkins Slave <jenkins@code.rdkcentral.com>
+Date: Wed, 11 Oct 2023 11:12:13 +0100
+Subject: [PATCH] RFC_control_via_xconf
+
+Change-Id: I12be1446268a8050b8a680d7461e3019c516eacd
+---
+ RFCbase.sh     | 2 ++
+ rfc.properties | 2 +-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
 diff --git a/RFCbase.sh b/RFCbase.sh
-index 6c648a2..10b2254 100755
+index 76dc100..9d4cf76 100755
 --- a/RFCbase.sh
 +++ b/RFCbase.sh
-@@ -1285,6 +1285,8 @@ sendHttpRequestToServer()
+@@ -1272,6 +1272,8 @@ sendHttpRequestToServer()
      else
          if [ "$mTLS_RPI" == "true" ] ; then
-             CURL_CMD="curl --cert-type pem --cert /etc/ssl/certs/refplat-xconf-cpe-clnt.xcal.tv.cert.pem --key /tmp/xconf-file.tmp -w '${CURL_LOG_OPTION}\n'  -D "/tmp/curl_header"  "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG" -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
+             CURL_ARGS="--cert-type pem --cert /etc/ssl/certs/refplat-xconf-cpe-clnt.xcal.tv.cert.pem --key /tmp/xconf-file.tmp -w '${CURL_LOG_OPTION}\n'  -D "/tmp/curl_header"  "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG" -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
 +	elif [ "$COMMUNITY_BUILDS" == "true" ] ; then
-+	    CURL_CMD="curl -w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
++	    CURL_ARGS="-w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
          else
-             CURL_CMD="curl $CERT -w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
-         fi
+             if [ "$DEVICE_TYPE" = "broadband" ]; then
+                 CURL_ARGS="-w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
 diff --git a/rfc.properties b/rfc.properties
 index b4072b2..bafb1b4 100644
 --- a/rfc.properties
@@ -24,3 +35,6 @@ index b4072b2..bafb1b4 100644
  RFC_CONFIG_SERVER_URL_EU=https://xconf.xdp.eu-1.xcal.tv/featureControl/getSettings
  export RFC_RAM_PATH="/tmp/RFC"
  export RFC_LIST_FILE_NAME_PREFIX=.RFC_
+-- 
+2.37.3
+
