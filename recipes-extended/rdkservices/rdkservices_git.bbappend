@@ -42,6 +42,9 @@ PACKAGECONFIG[systemservices]       = "-DPLUGIN_SYSTEMSERVICES=ON \
                                        -DPLUGIN_SYSTEM_PRECONDITIONS_EXTRA="${SYSTEM_PRECONDITIONS}" \
                                        , -DPLUGIN_SYSTEMSERVICES=OFF \
                                        , ${PLUGIN_SYSTEM_DEPENDS}, ${PLUGIN_SYSTEM_RDEPENDS}"
+
+PACKAGECONFIG[systemservices_thermalprotection] = "-DBUILD_ENABLE_THERMAL_PROTECTION=ON,,,"
+
 PACKAGECONFIG[rdkservicestest]      = "-DRDK_SERVICES_TEST=ON,,gtest"
 
 RIOTCONTROL_AUTOSTART ?= "true"
