@@ -27,6 +27,9 @@ do_install() {
        sed -i "/^WantedBy=/ s/ui-init.target$/wpeframework.service/" ${D}${systemd_unitdir}/system/ermgr.service
        sed -i "/^Environment=\"XDG_RUNTIME_DIR/ s/run\"$/tmp\"/" ${D}${systemd_unitdir}/system/ermgr.service
    fi
+   if ${@bb.utils.contains('DISTRO_FEATURES', 'enable_ermgr', 'true', 'false', d)}; then
+   	sed -i "/^WantedBy=/ s/ui-init.target$/multi-user.target/" ${D}${systemd_unitdir}/system/ermgr.service
+   fi
 }
 
 SYSTEMD_SERVICE_${PN} += "ermgr.service"
