@@ -1,0 +1,59 @@
+From 7f91f3570a5af59a8791d3d8042f71b26216d8c4 Mon Sep 17 00:00:00 2001
+From: dperiy647 <Dineshkumar_Periyasamy@comcast.com>
+Date: Wed, 11 Oct 2023 06:02:16 +0000
+Subject: [PATCH] REFPLTV-1935,REFPLTV-1956: RPI 3 & 4 UI does not load on
+ first boot after flashing new image
+
+Reason for change: Added sleep before launch the residentapp in /lib/rdk/residentApp.sh file.
+Test Procedure: Build and verify the residentapp launch on bootup.
+Risks: Low
+Change-Id: I4bbc5050a18fd2f594869510ef8ef919ac8fb7bd
+Signed-off-by: Dineshkumar_Periyasamy@comcast.com
+---
+ residentapp/residentApp.sh | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+
+diff --git a/residentapp/residentApp.sh b/residentapp/residentApp.sh
+index e39b773..2658089 100755
+--- a/residentapp/residentApp.sh
++++ b/residentapp/residentApp.sh
+@@ -97,5 +97,36 @@ fi
+ 
+ log "Selected reference app is $appurl"
+ 
++RDKShellPluginStatus="deactivated"
++
++getRDKShellPluginStatus()
++{
++    output=`curl -sS --header "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" --request POST --data '{"jsonrpc": "2.0", "id": 1234567890, "method": "Controller.1.status@org.rdk.RDKShell"}' http://127.0.0.1:9998/jsonrpc`
++    RDKShellPluginStatus=`echo $output | awk -F"[,:}]" '{for(i=1;i<=NF;i++){if($i~/'state'\042/){print $(i+1)}}}' | tr -d '"'`
++}
++
++getRDKShellPluginStatus
++
++waitForRDKShellPluginUp()
++{
++    while [ "$RDKShellPluginStatus" != "activated" ]
++    do
++    {
++        getRDKShellPluginStatus
++        if [ "$RDKShellPluginStatus" = "activated" ] ; then
++            log "RDKShell plugin activated"
++            break;
++        else
++            log "RDKShell plugin not activated"
++            sleep 1
++        fi
++    }
++    done
++}
++
++if [ "$RDKShellPluginStatus" != "activated" ] ; then
++    waitForRDKShellPluginUp
++fi
++
+ curl -s -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" 'http://127.0.0.1:9998/jsonrpc' -d '{"jsonrpc": "2.0","id": 4,"method": "org.rdk.RDKShell.1.launch", "params": {"callsign":"ResidentApp","type": "ResidentApp","visible": true,"focus": true,"uri":'"$appurl?data=$partnerApps"'}}' >>$LOGFILE 2>&1
+ 
+-- 
+2.37.2
+
