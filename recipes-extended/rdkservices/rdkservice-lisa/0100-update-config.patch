@@ -4,7 +4,7 @@ Index: git/LISA/LISA.config
 ===================================================================
 --- git.orig/LISA/LISA.config
 +++ git/LISA/LISA.config
-@@ -1,16 +1,11 @@
+@@ -1,16 +1,13 @@
  set(autostart true)
  
  map()
@@ -22,6 +22,8 @@ Index: git/LISA/LISA.config
 -        kv(outofprocess true)
 -        kv(mode "Container")
 -    end()
++    kv(downloadRetryMaxTimes 6)
++    kv(downloadRetryAfterSeconds 30)
  end()
  
  ans(configuration)
