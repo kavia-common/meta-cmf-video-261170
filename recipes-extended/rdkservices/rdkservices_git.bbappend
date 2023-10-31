@@ -18,7 +18,7 @@ PACKAGECONFIG_remove =  " \
 			"
 
 PACKAGECONFIG_append =  " ${@bb.utils.contains('DISTRO_FEATURES', 'wifi',              ' wifimanager', ' ', d)} "
-PACKAGECONFIG_append =  " deviceinfo playerinfo displayinfo usbaccess"
+PACKAGECONFIG_append =  " deviceinfo playerinfo displayinfo usbaccess communitydevicetype"
 
 DISPLAYSETTINGS_AUTOSTART       ?= "true"
 DISPLAYSETTINGS_PRECONDITIONS   ?= ""
@@ -67,6 +67,8 @@ PACKAGECONFIG[monitor]              = "-DPLUGIN_MONITOR=ON -DPLUGIN_COBALT=ON -D
                                        -DPLUGIN_YOUTUBE_MEMORYLIMIT=614400 \
                                        -DPLUGIN_NETFLIX_MEMORYLIMIT=307200 \
                                       ,-DPLUGIN_MONITOR=OFF,"
+
+PACKAGECONFIG[communitydevicetype] = "-DENABLE_COMMUNITY_DEVICE_TYPE=ON, -DENABLE_COMMUNITY_DEVICE_TYPE=OFF, ,"
 
 EXTRA_OECMAKE += " \
     -DPLUGIN_SYSTEMSERVICE_STARTUPORDER=2 \
