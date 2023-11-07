@@ -10,15 +10,14 @@ inherit cmake pkgconfig
 DEPENDS += "wpeframework wpeframework-interfaces boost curl libarchive wpeframework-tools-native"
 
 FILESEXTRAPATHS_prepend := "${THISDIR}/${PN}:"
-SRC_URI = "git://github.com/stagingrdkm/LISA.git;branch=main;protocol=https"
+SRC_URI = "${CMF_GITHUB_ROOT}/LISA;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MAIN_BRANCH}"
 SRC_URI += "file://0100-update-config.patch"
 
 TOOLCHAIN = "gcc"
 EXTRA_OECMAKE += "-DCMAKE_SYSROOT=${STAGING_DIR_HOST}"
 EXTRA_OECMAKE += "-DBUILD_REFERENCE=${SRCREV}"
 
-# Overwrite SRCREV to fixed stagingrdkm/LISA revision.
-SRCREV = "9fd4122b4ca00efa28b4361ef0c67abd22bf17ac"
+SRCREV = "cce4d3a55851efc68eefed4873746f8922bfd721"
 
 OECMAKE_TARGET_COMPILE = "WPEFrameworkLISA"
 OECMAKE_TARGET_INSTALL = "LISA/install"
