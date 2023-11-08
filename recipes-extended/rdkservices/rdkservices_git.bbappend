@@ -4,8 +4,6 @@ SRC_URI_remove = "git://github.com/rdkcentral/rdkservices.git;protocol=git;branc
 SRC_URI += " git://github.com/rdkcentral/rdkservices.git;protocol=https;branch=main"
 SRC_URI += " file://0001-RDKCOM-2201-RDKService-plugin-config-configurable.patch"
 SRC_URI += " file://warehouse-rdkservices.patch"
-SRC_URI_remove = "file://0001-SERXIONE-600-LocationSync-Network-check-timer.patch"
-SRC_URI += " file://RDKDEV-830-Location-sync-update.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'tinyrdk', ' file://0002-Listen-to-keyevents.patch','', d)}"
 SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' file://0005-Introduce-RIoTControl-plugin-To-Community.patch','', d)}"
