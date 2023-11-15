@@ -17,8 +17,8 @@ TOOLCHAIN = "gcc"
 EXTRA_OECMAKE += "-DCMAKE_SYSROOT=${STAGING_DIR_HOST}"
 EXTRA_OECMAKE += "-DBUILD_REFERENCE=${SRCREV}"
 
-# 6 Nov 2023 or head
-SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rdkservice_lisa_head', '${AUTOREV}', 'cce4d3a55851efc68eefed4873746f8922bfd721', d)}"
+# 15 Nov 2023 or head
+SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rdkservice_lisa_head', '${AUTOREV}', '8acd65db7ab19cc73f75f9a74a831594579719b9', d)}"
 
 OECMAKE_TARGET_COMPILE = "WPEFrameworkLISA"
 OECMAKE_TARGET_INSTALL = "LISA/install"
