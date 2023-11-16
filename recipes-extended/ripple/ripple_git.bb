@@ -53,6 +53,7 @@ do_install_append() {
 
 FILES_${PN} += "${bindir}/*"
 FILES_${PN} += "${libdir}/*"
+FILES_${PN} += "${systemd_unitdir}/system/*"
 FILES_${PN} += "${sysconfdir}/*"
 SYSTEMD_SERVICE_${PN} = "ripple.path"
 
