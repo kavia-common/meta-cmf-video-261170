@@ -17,8 +17,8 @@ TOOLCHAIN = "gcc"
 EXTRA_OECMAKE += "-DCMAKE_SYSROOT=${STAGING_DIR_HOST}"
 EXTRA_OECMAKE += "-DBUILD_REFERENCE=${SRCREV}"
 
-# 15 Nov 2023 or head
-SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rdkservice_lisa_head', '${AUTOREV}', '8acd65db7ab19cc73f75f9a74a831594579719b9', d)}"
+# 16 Nov 2023 or head
+SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rdkservice_lisa_head', '${AUTOREV}', 'e8b26299909d2f86e25f49e0db994ef4d793acee', d)}"
 
 OECMAKE_TARGET_COMPILE = "WPEFrameworkLISA"
 OECMAKE_TARGET_INSTALL = "LISA/install"
@@ -29,3 +29,4 @@ FILES_${PN} += "${libdir}/wpeframework/plugins/*.so ${libdir}/*.so ${datadir}/WP
 INSANE_SKIP_${PN} += "libdir staticdev dev-so"
 INSANE_SKIP_${PN}-dbg += "libdir"
 
+include rdkservice-lisa-dac-config.inc
