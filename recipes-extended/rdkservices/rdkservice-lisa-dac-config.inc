@@ -22,7 +22,7 @@ def get_lisa_dac_config(d):
             return machine_config_map[key]
     return '',''
 
-ASMS_URL ?= "http://asms-api-1852129899.eu-central-1.elb.amazonaws.com:8080"
+ASMS_URL ?= "http://rdkm-asms-external-1156877020.eu-central-1.elb.amazonaws.com:8080"
 LISA_DAC_CONFIG_PLATFORM ?= "${@get_lisa_dac_config(d)[0]}"
 LISA_DAC_CONFIG_FIRMWARE ?= "${@get_lisa_dac_config(d)[1]}"
 
