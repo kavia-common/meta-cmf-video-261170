@@ -25,7 +25,7 @@ FILES_${PN}-server += "${bindir}/RialtoServer"
 RDEPENDS_${PN}-server += "rdk-gstreamer-utils"
 FILES_${PN}-servermanager-sim += "${bindir}/RialtoServerManagerSim"
 FILES_${PN}-servermanager-lib += "${libdir}/libRialtoServerManager.so.*"
-RDEPENDS_${PN}-servermanager-lib += "${PN}-server"
+RDEPENDS_${PN}-servermanager-lib += "${PN}-server rdk-gstreamer-utils"
 
 # Enable the correct logging compile flag for the image build
 # Debug will include all logging, Release includes only fatal, error, warning and milestones
