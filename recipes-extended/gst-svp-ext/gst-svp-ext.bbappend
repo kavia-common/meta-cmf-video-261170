@@ -3,6 +3,8 @@ SRC_URI += "${CMF_GIT_ROOT}/rdk/components/generic/gst_svp_ext;protocol=${CMF_GI
 
 inherit coverity
 
+CXXFLAGS += " -I${S}"
+
 do_compile_prepend () {
         oe_runmake -C ${S} -f Makefile cleanall
 }
