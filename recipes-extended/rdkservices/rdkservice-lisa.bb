@@ -11,7 +11,19 @@ DEPENDS += "wpeframework wpeframework-interfaces boost curl libarchive wpeframew
 
 FILESEXTRAPATHS_prepend := "${THISDIR}/${PN}:"
 SRC_URI = "${CMF_GITHUB_ROOT}/LISA;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MAIN_BRANCH}"
-SRC_URI += "file://0100-update-config.patch"
+SRC_URI += "file://0100-update-config.patch;apply=no"
+
+do_lisa_patches() {
+    cd ${S}
+    if [ -e ${WORKDIR}/0100-update-config.patch ]; then
+        if [ ! -e lisa_patch_0100_applied ]; then
+            bbnote "Patching 0100-update-config.patch"
+            patch -p1 < ${WORKDIR}/0100-update-config.patch
+            touch lisa_patch_0100_applied
+        fi
+    fi
+}
+addtask lisa_patches after do_unpack before do_configure
 
 TOOLCHAIN = "gcc"
 EXTRA_OECMAKE += "-DCMAKE_SYSROOT=${STAGING_DIR_HOST}"
