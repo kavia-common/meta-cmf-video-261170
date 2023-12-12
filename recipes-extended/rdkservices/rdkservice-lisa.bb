@@ -5,7 +5,7 @@ PR = "r1"
 PV = "3.0+git${SRCPV}"
 S = "${WORKDIR}/git"
 
-inherit cmake pkgconfig
+inherit cmake pkgconfig coverity
 
 DEPENDS += "wpeframework wpeframework-interfaces boost curl libarchive wpeframework-tools-native"
 
