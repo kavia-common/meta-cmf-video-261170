@@ -415,6 +415,7 @@ SRC_URI += " \
     crate://crates.io/universal-hash/0.4.1 \
     crate://crates.io/untrusted/0.7.1 \
     crate://crates.io/url/2.3.1 \
+    crate://crates.io/urlencoding/2.1.3 \
     crate://crates.io/utf-8/0.7.6 \
     crate://crates.io/utf8-ranges/1.0.5 \
     crate://crates.io/value-bag/1.0.0-alpha.9 \
