@@ -8,6 +8,7 @@ SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'tinyrdk', ' file://0002-Li
 SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' file://0005-Introduce-RIoTControl-plugin-To-Community.patch','', d)}"
 SRC_URI += " file://0006-HdmiCec_2-add-conf-in.patch"
+SRC_URI += " file://0002-delia-63775.patch"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices
