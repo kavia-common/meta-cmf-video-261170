@@ -15,6 +15,7 @@ inherit coverity
 PACKAGECONFIG_remove =  " \
 			activitymonitor stateobserver \
 			${@bb.utils.contains('DISTRO_FEATURES', 'rdk-tv', '',' hdmiinput avinput', d)} \
+			${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4', 'performancemetrics ', '', d)} \
 			"
 
 PACKAGECONFIG_append =  " ${@bb.utils.contains('DISTRO_FEATURES', 'wifi',              ' wifimanager', ' ', d)} "
