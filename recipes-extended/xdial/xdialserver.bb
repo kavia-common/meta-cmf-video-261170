@@ -15,7 +15,6 @@ SRCREV = "${AUTOREV}"
 #to match with stable2 version in comcast
 SRC_URI = "${CMF_GITHUB_ROOT}/xdialserver;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MAIN_BRANCH}"
 
-SRC_URI += "file://40543_xdial-changes.patch;apply=0"
 SRC_URI += "file://rtdial-enable-hide.patch;apply=0"
 SRC_URI += "file://gdial-response-delay.patch;apply=0"
 SRC_URI += "${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4', 'file://0002_WPEFrameworkProtocols_Library_Changed.patch;apply=0','', d)}"
@@ -23,15 +22,6 @@ SRC_URI += "${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4', 'file://0002_WPEFr
 # we need to patch the code for xdialserver
 do_xdialserver_patches() {
     cd ${S}
-    if [ ! -e 40543_xdial-changes_patch_applied ]; then
-        if [ -f ${WORKDIR}/40543_xdial-changes.patch ]; then
-            bbnote "Patching 40543_xdial-changes.patch"
-            patch -p1 < ${WORKDIR}/40543_xdial-changes.patch
-        fi
-
-        touch 40543_xdial-changes_patch_applied
-    fi
-
     if [ ! -e rtdial-enable-hide_patch_applied ]; then
         if [ -f ${WORKDIR}/rtdial-enable-hide.patch ]; then
             bbnote "Patching rtdial-enable-hide.patch"

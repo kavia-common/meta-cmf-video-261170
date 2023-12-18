@@ -1,7 +1,6 @@
-Source: RDK
-From 1710d3ed9180f4e9695828862148fe7ad7875b60 Mon Sep 17 00:00:00 2001
-From: Simon Chung <simon.c.chung@accenture.com>
-Date: Fri, 10 Dec 2021 10:16:27 +0000
+From 9cb36944a65856213f90fb51c9274d7b978456bf Mon Sep 17 00:00:00 2001
+From: Jenkins Slave <jenkins@code.rdkcentral.com>
+Date: Mon, 18 Dec 2023 14:36:09 +0000
 Subject: [PATCH] rtdial-enable-hide
 
 ---
@@ -9,18 +8,18 @@ Subject: [PATCH] rtdial-enable-hide
  1 file changed, 2 insertions(+)
 
 diff --git a/plat/rtdial.cpp b/plat/rtdial.cpp
-index 6f85fab..e2fa866 100644
+index 06e54ca..dc970cf 100644
 --- a/plat/rtdial.cpp
 +++ b/plat/rtdial.cpp
-@@ -548,6 +548,8 @@ int gdial_os_application_hide(const char *app_name, int instance_id) {
+@@ -615,6 +615,8 @@ int gdial_os_application_hide(const char *app_name, int instance_id) {
      #else
      printf("RTDIAL gdial_os_application_hide: appName = %s appID = %s\n",app_name,std::to_string(instance_id).c_str());
-     const char* State = AppCache->SearchAppStatusInCache(app_name);
-+    if (strcmp(State,"hidden") == 0 || strcmp(State,"suspended") == 0)
+     std::string State = AppCache->SearchAppStatusInCache(app_name);
++    if ((State != "hidden") || (State != "suspended"))
 +        return GDIAL_APP_ERROR_NONE;
-     if (strcmp(State,"running") != 0)
+     if (State != "running")
          return GDIAL_APP_ERROR_BAD_REQUEST;
      rtCastError ret = DialObj->hideApplication(app_name,std::to_string(instance_id).c_str());
 -- 
-2.28.0
+2.43.0
 
