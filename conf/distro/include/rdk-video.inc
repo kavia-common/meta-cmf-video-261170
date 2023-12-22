@@ -5,6 +5,7 @@ DISTRO_FEATURES_remove_ipclient = "DAC-sec"
 
 # Youtube 2024 migration
 PREFERRED_VERSION_libcobalt ?= "24.lts.stable"
+DISTRO_FEATURES_append = " cobalt-24"
 
 #Enabling distro related to apparmor from a generic layer as this is a default security feature for all platforms
 DISTRO_FEATURES_append = " apparmor"
