@@ -22,7 +22,7 @@ def get_lisa_dac_config(d):
             return machine_config_map[key]
     return '',''
 
-ASMS_URL ?= "http://rdkm-asms-external-1156877020.eu-central-1.elb.amazonaws.com:8080"
+CONFIG_URL ?= "https://280222515084-rdkm-apps-resources.s3.eu-central-1.amazonaws.com/configuration/cpe.json"
 LISA_DAC_CONFIG_PLATFORM ?= "${@get_lisa_dac_config(d)[0]}"
 LISA_DAC_CONFIG_FIRMWARE ?= "${@get_lisa_dac_config(d)[1]}"
 
@@ -40,7 +40,7 @@ python do_inject_dac_config() {
             variables_mapping = {
                 'LISA_DAC_CONFIG_PLATFORM': 'dacBundlePlatformNameOverride',
                 'LISA_DAC_CONFIG_FIRMWARE': 'dacBundleFirmwareCompatibilityKey',
-                'ASMS_URL': 'asmsUrl'
+                'CONFIG_URL': 'configUrl'
             }
 
             for yocto_var, json_key in variables_mapping.items():
