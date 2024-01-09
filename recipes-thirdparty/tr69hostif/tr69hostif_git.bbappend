@@ -4,7 +4,7 @@ SRC_URI += "file://0001_multi_user_target_added_to_parodus_service.patch;apply=n
 SRC_URI += "file://0002_Change_DNS_text_URL_inside_startparodus_script.patch;apply=no"
 
 SRC_URI += "${CMF_GITHUB_ROOT}/tr69-datamodel;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MAIN_BRANCH};destsuffix=git/tr69-datamodel;name=datamodel"
-SRCREV_datamodel = "v1.0.1"
+SRCREV_datamodel = "v1.0.2"
 SRCREV_FORMAT = "tr69generic_datamodel"
 
 inherit coverity
