@@ -1,4 +1,4 @@
-DEPENDS_append_client = " xupnp"
+DEPENDS_append_client = "${@bb.utils.contains('DISTRO_FEATURES', 'tdk_standalone', '', ' xupnp ', d)}"
 
 export MAX_NUM_TUNERS ?= "4"
 
