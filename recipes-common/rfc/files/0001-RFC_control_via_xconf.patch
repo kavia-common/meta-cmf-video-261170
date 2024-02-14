@@ -1,27 +1,27 @@
-From 4c1ba6e141f1391bfc7fdb370305f1e0c121a3b8 Mon Sep 17 00:00:00 2001
+From c28784462a9dbdbecefbf37e69b4b41354977b30 Mon Sep 17 00:00:00 2001
 From: Jenkins Slave <jenkins@code.rdkcentral.com>
-Date: Wed, 11 Oct 2023 11:12:13 +0100
+Date: Tue, 13 Feb 2024 16:36:27 +0000
 Subject: [PATCH] RFC_control_via_xconf
 
-Change-Id: I12be1446268a8050b8a680d7461e3019c516eacd
+Change-Id: Ib7b5f4cf2704c8f930ffdb970b619a7965e89938
 ---
  RFCbase.sh     | 2 ++
  rfc.properties | 2 +-
  2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/RFCbase.sh b/RFCbase.sh
-index 76dc100..9d4cf76 100755
+index 5c18d6f..a89a2dc 100755
 --- a/RFCbase.sh
 +++ b/RFCbase.sh
-@@ -1272,6 +1272,8 @@ sendHttpRequestToServer()
+@@ -1283,6 +1283,8 @@ sendHttpRequestToServer()
      else
          if [ "$mTLS_RPI" == "true" ] ; then
              CURL_ARGS="--cert-type pem --cert /etc/ssl/certs/refplat-xconf-cpe-clnt.xcal.tv.cert.pem --key /tmp/xconf-file.tmp -w '${CURL_LOG_OPTION}\n'  -D "/tmp/curl_header"  "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG" -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
 +	elif [ "$COMMUNITY_BUILDS" == "true" ] ; then
 +	    CURL_ARGS="-w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
-         else
-             if [ "$DEVICE_TYPE" = "broadband" ]; then
+ 	elif [ "$DEVICE_TYPE" = "broadband" ] || [ "$DEVICE_TYPE" = "mediaclient" ]; then
                  CURL_ARGS="-w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
+         else
 diff --git a/rfc.properties b/rfc.properties
 index b4072b2..bafb1b4 100644
 --- a/rfc.properties
@@ -36,5 +36,5 @@ index b4072b2..bafb1b4 100644
  export RFC_RAM_PATH="/tmp/RFC"
  export RFC_LIST_FILE_NAME_PREFIX=.RFC_
 -- 
-2.37.3
+2.43.0
 
