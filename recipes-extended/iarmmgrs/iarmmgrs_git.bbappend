@@ -3,6 +3,9 @@ DEPENDS += " glib-2.0 jansson nopoll"
 DEPENDS_append_hybrid = " virtual/mfrlib"
 RDEPENDS_${PN}_append_hybrid = " virtual/mfrlib"
 
+# Remove QT5 dependencies
+DEPENDS_remove = "qtbase"
+
 INCLUDE_DIRS += " -I${STAGING_INCDIR}/nopoll \
 "
 
