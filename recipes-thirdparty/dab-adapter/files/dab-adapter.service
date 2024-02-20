@@ -1,8 +1,9 @@
 [Unit]
 Description=DAB <-> RDK adapter
 Documentation=https://getdab.org/
-Wants=mosquitto.service
-After=mosquitto.service
+Requires=mosquitto.service
+Wants=wpeframework.service
+After=mosquitto.service wpeframework.service
 ConditionPathExists=/opt/dab-enable
 
 [Service]
