@@ -1,6 +1,13 @@
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
+inherit systemd syslog-ng-config-gen
+
+SYSLOG-NG_FILTER = "dab"
+SYSLOG-NG_SERVICE_dab = "dab-adapter.path dab-adapter.service"
+SYSLOG-NG_DESTINATION_dab = "dab-adapter.log"
+SYSLOG-NG_LOGRATE_dab = "low"
+
 DEPENDS += " openssl"
 DEPENDS += " alsa-lib"
 DEPENDS += " libssh2"
