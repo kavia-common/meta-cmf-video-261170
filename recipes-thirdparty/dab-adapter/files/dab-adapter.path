@@ -1,6 +1,5 @@
 [Unit]
 Description=DAB <-> RDK adapter Path Activator
-DefaultDependencies=false
 OnFailure=path-fail-notifier@%n.service
 
 [Path]
