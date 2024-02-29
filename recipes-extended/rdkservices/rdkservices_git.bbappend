@@ -7,7 +7,6 @@ SRC_URI += " file://warehouse-rdkservices.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'tinyrdk', ' file://0002-Listen-to-keyevents.patch','', d)}"
 SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-platformcapsdata-file.patch"
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' file://0005-Introduce-RIoTControl-plugin-To-Community.patch','', d)}"
-SRC_URI += " file://0002-delia-63775.patch"
 SRC_URI += " file://BCM72180-895-Add-DTV-conf-in.patch"
 SRC_URI += " file://rdkshell-changes-crash.patch"
 
