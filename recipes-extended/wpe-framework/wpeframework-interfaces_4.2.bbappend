@@ -6,5 +6,5 @@ SRC_URI += "git://github.com/rdkcentral/ThunderInterfaces.git;protocol=https;bra
 #Thunder4 TODO(rebased the patches for thunder4.2)
 SRC_URI += "file://dtv_outofprocess-R4.patch"
 SRC_URI += "file://dtv_rdkdev-677-R4.patch"
-SRC_URI += "file://Add_VA_DeviceInfo_R4.2.patch"
+SRC_URI += "file://0001-Adding_missing_VA_make_type_manufacturer_DeviceInfo_R4_2.patch"
 

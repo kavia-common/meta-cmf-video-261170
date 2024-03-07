@@ -1,0 +1,51 @@
+From b8a7dd0538fce04e95caa656b78bab09f755b1be Mon Sep 17 00:00:00 2001
+From: "ligin.p" <ligin_punoose@comcast.com>
+Date: Thu, 7 Mar 2024 07:27:16 +0000
+Subject: [PATCH] Adding_missing_VA_make_type_manufacturer_DeviceInfo_R4_2
+
+Signed-off-by: ligin.p <ligin_punoose@comcast.com>
+---
+ jsonrpc/DeviceInfo.json | 20 ++++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/jsonrpc/DeviceInfo.json b/jsonrpc/DeviceInfo.json
+index 0b5ced0..3cccb89 100644
+--- a/jsonrpc/DeviceInfo.json
++++ b/jsonrpc/DeviceInfo.json
+@@ -143,7 +143,13 @@
+         "pace",
+         "samsung",
+         "technicolor",
+-        "Amlogic_Inc"
++        "Amlogic_Inc",
++	"realtek",
++	"Skyworth",
++	"RDKCommonPort",
++	"raspberrypi_org",
++	"BRCMREF",
++	"SAGEMCOM"
+       ],
+       "description": "Device manufacturer",
+       "example": "pace"
+@@ -181,7 +187,17 @@
+         "XUSHTC11MWR",
+         "XUSPTC11MWR",
+         "XUSHTB11MWR",
+-        "PITU11MWR"
++        "PITU11MWR",
++	"HP44H",
++	"AH212",
++	"AT301",
++	"BLADE",
++	"REALTEKHANK",
++	"M39372180ZBSTB",
++	"BCM972180HB",
++	"BRCMREF",
++	"BCM972126OTT",
++	"PI"
+       ],
+       "description": "Device model number or SKU",
+       "example": "PX051AEI"
+-- 
+2.17.1
+
