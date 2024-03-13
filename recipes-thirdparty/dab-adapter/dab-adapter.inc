@@ -8,10 +8,12 @@ SYSLOG-NG_SERVICE_dab = "dab-adapter.path dab-adapter.service"
 SYSLOG-NG_DESTINATION_dab = "dab-adapter.log"
 SYSLOG-NG_LOGRATE_dab = "low"
 
+export OPENSSL_NO_VENDOR = "true"
+
 DEPENDS += " openssl"
 DEPENDS += " alsa-lib"
 DEPENDS += " libssh2"
-RDEPENDS_${PN} = " mosquitto"
+RDEPENDS_${PN} = " mosquitto openssl"
 
 SRC_URI_append = " file://dab-adapter.service "
 SRC_URI_append = " file://dab-adapter.path "
