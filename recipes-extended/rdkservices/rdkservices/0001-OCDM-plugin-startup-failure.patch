@@ -1,0 +1,29 @@
+From 63e09373eecaee0efae00f23e5ef4589088bd9ec Mon Sep 17 00:00:00 2001
+From: natraj_sankarasubbaian <natraj_sankarasubbaian@comcast.com>
+Date: Tue, 12 Mar 2024 11:46:53 +0000
+Subject: [PATCH] AMLS905X4-1488,RTD131X-1131 - OCDM plugin startup failure
+
+Reason for change: OCDM plugin is not getting activated  on startup by default
+
+Test Procedure: Check OCDM plugin is activated at startup of device
+
+Risks: High
+
+Signed-off-by:natraj_sankarasubbaian@comcast.com
+---
+ OpenCDMi/OCDM.conf.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/OpenCDMi/OCDM.conf.in b/OpenCDMi/OCDM.conf.in
+index 2679ceab4..7fd279635 100644
+--- a/OpenCDMi/OCDM.conf.in
++++ b/OpenCDMi/OCDM.conf.in
+@@ -1,4 +1,4 @@
+-precondition = ["Provisioning"]
++precondition = ["Platform"]
+ autostart = "@PLUGIN_OPENCDMI_AUTOSTART@"
+ 
+ if boolean("@PLUGIN_OPENCDMI_PLAYREADY_NEXUS@") or \
+-- 
+2.17.1
+
