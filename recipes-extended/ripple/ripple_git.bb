@@ -13,10 +13,6 @@ SRC_URI += " \
     file://ripple.conf \
     file://ripple.path \
     "
-
-#NOTE: remove below patches on next version update
-SRC_URI += "file://0001-fix-rdk6.1_release_issues.patch"
-
 SRCREV_FORMAT ="rmain"
 PV = "${RIPPLE_VERSION}"
 
