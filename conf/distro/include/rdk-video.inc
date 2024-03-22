@@ -22,3 +22,5 @@ DISTRO_FEATURES_append = " rialto_head"
 #Enable syslog-ng as logging framework
 DISTRO_FEATURES_append = " syslog-ng"
 DISTRO_FEATURES_remove_camera = "syslog-ng"
+
+RUSTVERSION_kirkstone ?= "1.71%"

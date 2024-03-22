@@ -5,6 +5,8 @@ CARGO_SRC_DIR = ""
 # services inherited
 inherit systemd cargo crate-fetch
 
+do_compile[network] = "1"
+
 #dependencies from crates.io
 require include/firebolt-dependencies.inc
 
