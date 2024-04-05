@@ -7,6 +7,7 @@ SRC_URI += "git://github.com/rdkcentral/Thunder.git;protocol=https;branch=R4;nam
 SRC_URI += "file://rdkshell_keymapping.json"
 SRC_URI += "file://PR_1510_change.patch"
 SRC_URI += "file://PR_1514_changes.patch"
+SRC_URI += "file://PR_1553_1535_changes.patch"
 EXTRA_OECMAKE += " -DUMASK=001 "
 
 #Added for compilation error for undefined referrence
