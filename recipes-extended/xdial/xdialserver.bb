@@ -18,6 +18,7 @@ SRC_URI = "${CMF_GITHUB_ROOT}/xdialserver;protocol=${CMF_GIT_PROTOCOL};branch=${
 SRC_URI += "file://rtdial-enable-hide.patch;apply=0"
 SRC_URI += "file://gdial-response-delay.patch;apply=0"
 SRC_URI += "${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4', 'file://0002_WPEFrameworkProtocols_Library_Changed.patch;apply=0','', d)}"
+SRC_URI_append_kirkstone = " file://gdial-kirkstone-compile-error-fix.patch;apply=0"
 
 # we need to patch the code for xdialserver
 do_xdialserver_patches() {
@@ -47,11 +48,20 @@ do_xdialserver_patches() {
 
          touch 0002_WPEFrameworkProtocols_Library_Changed_patch_applied
      fi
+
+     if [ ! -e gdial-kirkstone-compile-error-fix_patch_applied ]; then
+         if [ -f ${WORKDIR}/gdial-kirkstone-compile-error-fix.patch ]; then
+             bbnote "Patching gdial-kirkstone-compile-error-fix.patch"
+             patch -p1 < ${WORKDIR}/gdial-kirkstone-compile-error-fix.patch
+         fi
+
+        touch gdial-kirkstone-compile-error-fix_patch_applied
+     fi
 }
 addtask xdialserver_patches after do_unpack before do_configure
 
 ###Logging changes
-inherit systemd syslog-ng-config-gen
+inherit systemd syslog-ng-config-gen pkgconfig
 SYSLOG-NG_FILTER = "xdial"
 SYSLOG-NG_SERVICE_xdial = "xdial.service"
 SYSLOG-NG_DESTINATION_xdial = "xdial.log"

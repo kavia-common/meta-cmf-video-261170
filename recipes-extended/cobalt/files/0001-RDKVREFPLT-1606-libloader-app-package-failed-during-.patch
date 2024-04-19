@@ -1,0 +1,38 @@
+From 2909924de821c0836c86d9590faa30ca870778c2 Mon Sep 17 00:00:00 2001
+From: kvfasil <fasil_KV@comcast.com>
+Date: Tue, 7 May 2024 11:08:22 +0100
+Subject: [PATCH] RDKVREFPLT-1606: libloader-app package failed during jenkins
+ build.
+
+Reason for change: not handled exception error during build.
+Test Procedure: build jenkins image and ensure there are no regressions.
+Risks: Medium.
+
+Signed-off-by: fasil kv <fasil_KV@comcast.com>
+---
+ tools/download_from_gcs.py | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/tools/download_from_gcs.py b/tools/download_from_gcs.py
+index f97cc6ced13..b6b24c3f7bf 100755
+--- a/tools/download_from_gcs.py
++++ b/tools/download_from_gcs.py
+@@ -62,9 +62,12 @@ def _DownloadFromGcsAndCheckSha1(bucket, sha1):
+   except urllib.URLError:
+     from ssl import _create_unverified_context  # pylint:disable=import-outside-toplevel
+     context = _create_unverified_context()
+-    res = urllib.urlopen(
+-        url, context=context) if context else urllib.urlopen(url)
+-
++    try:
++        res = urllib.urlopen(
++            url, context=context) if context else urllib.urlopen(url)
++    except:
++        res = False
++        
+   if not res:
+     logging.error('Could not reach %s', url)
+     return None
+-- 
+2.43.2
+

@@ -3,7 +3,9 @@ RIPPLE_VERSION = "1.2.0"
 CARGO_SRC_DIR = ""
 
 # services inherited
-inherit systemd cargo crate-fetch
+inherit systemd cargo
+
+do_compile[network] = "1"
 
 do_compile[network] = "1"
 

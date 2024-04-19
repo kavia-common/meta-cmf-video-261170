@@ -35,7 +35,8 @@ SYSLOG-NG_SERVICE_ripple = "ripple.service"
 SYSLOG-NG_DESTINATION_ripple = "ripple.log"
 SYSLOG-NG_LOGRATE_ripple = "high"
 
-CARGO_BUILD_FLAGS += " --features 'sysd'"
+CARGO_BUILD_FLAGS:remove = "--frozen"
+CARGO_BUILD_FLAGS += " --features 'sysd' --offline"
 
 #Cargo default to install binaries and libraries. Just install systemd services
 do_install_append() {

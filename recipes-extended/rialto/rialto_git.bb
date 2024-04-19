@@ -9,7 +9,7 @@ SRCREV = "${@bb.utils.contains('DISTRO_FEATURES', 'rialto_head', '${AUTOREV}', '
 DEPENDS = "protobuf protobuf-native"
 
 S = "${WORKDIR}/git"
-inherit cmake coverity
+inherit cmake coverity pkgconfig
 
 PACKAGES =+ "${PN}-client ${PN}-server ${PN}-servermanager-lib ${PN}-servermanager-sim"
 PROVIDES += "${PN}-client ${PN}-server ${PN}-servermanager-lib ${PN}-servermanager-sim"
