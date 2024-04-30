@@ -70,6 +70,9 @@ MONITOR_PLUGIN_ARGS                += " \
                                        "
 
 PACKAGECONFIG[communitydevicetype] = "-DENABLE_COMMUNITY_DEVICE_TYPE=ON, -DENABLE_COMMUNITY_DEVICE_TYPE=OFF, ,"
+PACKAGECONFIG += " \
+ ${@bb.utils.contains('DISTRO_FEATURES', 'DOBBY_CONTAINERS', 'ocicontainer', '', d)} \
+ "
 
 EXTRA_OECMAKE += " \
     -DPLUGIN_SYSTEMSERVICE_STARTUPORDER=2 \
