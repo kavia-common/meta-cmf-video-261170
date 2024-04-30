@@ -9,6 +9,7 @@ SRC_URI += " file://0003-Update-WebKitBrowser-useragent-deails-in-system-plugin-
 SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' file://0005-Introduce-RIoTControl-plugin-To-Community.patch','', d)}"
 SRC_URI += " file://rdkshell-changes-crash.patch"
 SRC_URI += " file://0001-OCDM-plugin-startup-failure.patch"
+SRC_URI += "file://BCM72180-483_DeviceIdentification_deviceId_acquisition.patch"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices
