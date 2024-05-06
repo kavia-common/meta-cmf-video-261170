@@ -20,7 +20,7 @@ PACKAGECONFIG_remove =  " \
 			"
 
 PACKAGECONFIG_append =  " ${@bb.utils.contains('DISTRO_FEATURES', 'wifi',              ' wifimanager', ' ', d)} "
-PACKAGECONFIG_append =  " deviceinfo playerinfo displayinfo usbaccess communitydevicetype"
+PACKAGECONFIG_append =  " deviceinfo playerinfo displayinfo usbaccess communitydevicetype rdkservices-screencapture"
 
 DISPLAYSETTINGS_AUTOSTART       ?= "true"
 DISPLAYSETTINGS_PRECONDITIONS   ?= ""
