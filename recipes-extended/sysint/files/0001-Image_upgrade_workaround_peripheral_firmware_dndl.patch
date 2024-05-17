@@ -1,0 +1,35 @@
+From c7dda05fb9c40896cfb5c564cf0d1339f2c23208 Mon Sep 17 00:00:00 2001
+From: "ligin.p" <ligin_punoose@comcast.com>
+Date: Wed, 15 May 2024 06:02:23 +0000
+Subject: [PATCH] Image_upgrade_workaround_peripheral_firmware_dndl
+
+Signed-off-by: ligin.p <ligin_punoose@comcast.com>
+---
+ lib/rdk/peripheral_firmware_dndl.sh | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/lib/rdk/peripheral_firmware_dndl.sh b/lib/rdk/peripheral_firmware_dndl.sh
+index 66443885..45cae0e9 100644
+--- a/lib/rdk/peripheral_firmware_dndl.sh
++++ b/lib/rdk/peripheral_firmware_dndl.sh
+@@ -49,11 +49,12 @@ if [ -f $RDK_PATH/mtlsUtils.sh ]; then
+     . $RDK_PATH/mtlsUtils.sh
+ fi
+ 
+-if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
+-     source $RDK_PATH/exec_curl_mtls.sh
+-else
+-     exit 1
+-fi
++#Workaround for image upgrade
++#if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
++#     source $RDK_PATH/exec_curl_mtls.sh
++#else
++#     exit 1
++#fi
+ 
+ #Define variable for the peripheral image upgrade
+ TLS_LOG_FILE="$LOG_PATH/tlsError.log"
+-- 
+2.17.1
+
