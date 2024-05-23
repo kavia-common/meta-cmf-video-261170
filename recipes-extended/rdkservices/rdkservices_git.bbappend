@@ -18,7 +18,7 @@ inherit coverity
 PACKAGECONFIG_remove =  " \
 			activitymonitor stateobserver \
 			${@bb.utils.contains('DISTRO_FEATURES', 'rdk-tv', '',' hdmiinput avinput', d)} \
-			${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4', 'performancemetrics ', '', d)} \
+			${@bb.utils.contains_any('DISTRO_FEATURES', 'wpe_r4 wpe_r4_4', 'performancemetrics ', '', d)} \
 			"
 
 PACKAGECONFIG_append =  " ${@bb.utils.contains('DISTRO_FEATURES', 'wifi',              ' wifimanager', ' ', d)} "
@@ -49,6 +49,8 @@ PACKAGECONFIG[messagecontrol] = "-DPLUGIN_MESSAGECONTROL=ON,-DPLUGIN_MESSAGECONT
 PACKAGECONFIG_append = " ${@bb.utils.contains('DISTRO_FEATURES', 'rialto', 'rialto', '', d)}"
 
 PACKAGECONFIG_remove = "${@bb.utils.contains('DISTRO_FEATURES', 'ctrlm', '', 'remotecontrol', d)}"
+
+PACKAGECONFIG_remove = "${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4_4', 'messagecontrol', '', d)}"
 
 MONITOR_PLUGIN_ARGS                += " \
                                        -DPLUGIN_COBALT=ON \

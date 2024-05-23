@@ -17,7 +17,7 @@ SRC_URI = "${CMF_GITHUB_ROOT}/xdialserver;protocol=${CMF_GIT_PROTOCOL};branch=${
 
 SRC_URI += "file://rtdial-enable-hide.patch;apply=0"
 SRC_URI += "file://gdial-response-delay.patch;apply=0"
-SRC_URI += "${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4', 'file://0002_WPEFrameworkProtocols_Library_Changed.patch;apply=0','', d)}"
+SRC_URI += "${@bb.utils.contains_any('DISTRO_FEATURES', 'wpe_r4 wpe_r4_4', 'file://0002_WPEFrameworkProtocols_Library_Changed.patch;apply=0','', d)}"
 SRC_URI_append_kirkstone = " file://gdial-kirkstone-compile-error-fix.patch;apply=0"
 
 # we need to patch the code for xdialserver

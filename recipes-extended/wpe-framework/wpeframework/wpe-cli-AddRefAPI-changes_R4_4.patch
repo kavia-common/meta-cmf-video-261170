@@ -1,0 +1,16 @@
+diff --git a/Source/ocdm/open_cdm_impl.h b/Source/ocdm/open_cdm_impl.h
+index f7f1d3d..8cd558e 100644
+--- a/Source/ocdm/open_cdm_impl.h
++++ b/Source/ocdm/open_cdm_impl.h
+@@ -115,9 +115,9 @@ public:
+         std::string& sessionId, OpenCDMSystem* system = nullptr) const;
+ 
+ public:
+-    virtual void AddRef() const override
++    virtual uint32_t AddRef() const override
+     {
+-        Core::InterlockedIncrement(_refCount);
++        return (Core::InterlockedIncrement(_refCount));
+     }
+     virtual uint32_t Release() const override
+     {

@@ -1,0 +1,38 @@
+diff --git a/jsonrpc/DeviceInfo.json b/jsonrpc/DeviceInfo.json
+index 848f5df..5480587 100644
+--- a/jsonrpc/DeviceInfo.json
++++ b/jsonrpc/DeviceInfo.json
+@@ -144,7 +144,13 @@
+         "pace",
+         "samsung",
+         "technicolor",
+-        "Amlogic_Inc"
++        "Amlogic_Inc",
++	"realtek",
++	"Skyworth",
++	"RDKCommonPort",
++	"raspberrypi_org",
++	"BRCMREF",
++	"SAGEMCOM"
+       ],
+       "description": "Device manufacturer",
+       "example": "pace"
+@@ -178,7 +184,17 @@
+         "PX051AEI",
+         "PXD01ANI",
+         "SX022AN",
+-        "TX061AEI"
++        "TX061AEI",
++	"HP44H",
++	"AH212",
++	"AT301",
++	"BLADE",
++	"REALTEKHANK",
++	"M39372180ZBSTB",
++	"BCM972180HB",
++	"BRCMREF",
++	"BCM972126OTT",
++	"PI"
+       ],
+       "description": "Device model number or SKU",
+       "example": "PX051AEI"
