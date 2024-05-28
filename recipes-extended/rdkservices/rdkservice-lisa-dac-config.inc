@@ -4,7 +4,7 @@
 # Also add asmsUrl
  
 def get_lisa_dac_config(d):
-    machine_config_map = {
+    machine_config_map_dunfell = {
         'raspberrypi-': ('rpi3', '1.0.0-f4b0603d7d93dfa10ed932ddb0f324d334bc40f9-dbg'),
         'raspberrypi4': ('rpi4', '1.0.0-e71889dc02521bfdc2f9f38f750b34224184c375-dbg'),
         'brcm972180hbc': ('7218c', '1.0.0-41abf2fba994b2d04baedeca6d5adf097ece9f79-dbg'),
@@ -19,11 +19,33 @@ def get_lisa_dac_config(d):
         'm393': ('m393', '1.0.0-133c97e6d586132d7986d4f1d3cbb9e167de04c1-dbg')
     }
 
+    machine_config_map_kirkstone = {
+        'raspberrypi-': ('rpi3', ''),
+        'raspberrypi4': ('rpi4', ''),
+        'brcm972180hbc': ('7218c', ''),
+        'brcm972126ott': ('72126ott', '1.0.0-6a60471939a0ea09e5568c2f6fbd672c9406eb0a-dbg'),
+        'brcm972127ott': ('72127ott', ''),
+        'ah212': ('ah212', ''),
+        'at301': ('ah212', ''),
+        'hp44h': ('ah212', ''),
+        'ap222': ('ap222', ''),
+        'mediabox': ('rtd1319', ''),
+        'blade': ('rtd1319', ''),
+        'm393': ('m393', '')
+    }
+
     m = d.getVar('MACHINE', True)
-    for key in machine_config_map:
-        if key in m:
-            return machine_config_map[key]
-    return '',''
+    ver = d.getVar("DISTRO_CODENAME", True)
+    if "dunfell" in ver:
+        for key in machine_config_map_dunfell:
+            if key in m:
+                return machine_config_map_dunfell[key]
+        return '',''
+    else:
+        for key in machine_config_map_kirkstone:
+            if key in m:
+                return machine_config_map_kirkstone[key]
+        return '',''
 
 CONFIG_URL ?= "https://280222515084-rdkm-apps-resources.s3.eu-central-1.amazonaws.com/configuration/cpe.json"
 LISA_DAC_CONFIG_PLATFORM ?= "${@get_lisa_dac_config(d)[0]}"
