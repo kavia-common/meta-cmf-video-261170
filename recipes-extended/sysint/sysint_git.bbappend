@@ -12,6 +12,7 @@ SRC_URI += "file://0001-RDKDEV-760-Fix-UUID-retrieve-logic.patch;apply=no"
 SRC_URI += "file://0001_deletepreviouslogs.patch;apply=no"
 SRC_URI += "file://0001-Support-for-ripple.patch;apply=no"
 SRC_URI += " file://0001-Image_upgrade_workaround_peripheral_firmware_dndl.patch;apply=no"
+#SRC_URI += " file://0001-Image_upgrade_workaround_deviceInitiatedFWDnld_fix.patch;apply=no"
 
 addtask sysint_patches after do_unpack do_patch before do_configure
 
@@ -37,6 +38,11 @@ do_sysint_patches() {
         patch -p1 < ${WORKDIR}/0001-Image_upgrade_workaround_peripheral_firmware_dndl.patch
         touch image_upgradepatch_applied
     fi
+ #   if [ ! -e image_upgradefixpatch_applied ]; then
+  #      bbnote "Patching 0001-Image_upgrade_workaround_deviceInitiatedFWDnld_fix.patch from '${S}/../'"
+   #     patch -p1 < ${WORKDIR}/0001-Image_upgrade_workaround_deviceInitiatedFWDnld_fix.patch
+    #    touch image_upgradefixpatch_applied
+    #fi
 }
 
 do_install_append() {

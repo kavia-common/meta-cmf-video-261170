@@ -1,0 +1,93 @@
+From 2e952909b9949cddc001aa222a4fd873104f6ed3 Mon Sep 17 00:00:00 2001
+From: Sajana Sadhan <sajana_sadhan@comcast.com>
+Date: Tue, 28 May 2024 11:04:55 +0000
+Subject: [PATCH] Image_upgrade_workaround_deviceInitiatedFWDnld_fix
+
+Signed-off-by: Sajana Sadhan <sajana_sadhan@comcast.com>
+---
+ lib/rdk/deviceInitiatedFWDnld.sh | 34 +++++++++++++++++++++++++-------
+ 1 file changed, 27 insertions(+), 7 deletions(-)
+
+diff --git a/lib/rdk/deviceInitiatedFWDnld.sh b/lib/rdk/deviceInitiatedFWDnld.sh
+index 1aac5c70..a67eee83 100755
+--- a/lib/rdk/deviceInitiatedFWDnld.sh
++++ b/lib/rdk/deviceInitiatedFWDnld.sh
+@@ -57,12 +57,12 @@ fi
+ if [ -f $RDK_PATH/bundleUtils.sh ]; then
+     . $RDK_PATH/bundleUtils.sh
+ fi
+-
+-if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
+-     source $RDK_PATH/exec_curl_mtls.sh
+-else
+-     exit 1
+-fi
++#Workaround for image upgrade
++#if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
++#     source $RDK_PATH/exec_curl_mtls.sh
++#else
++#     exit 1
++#fi
+ 
+ # initialize partnerId
+ if [ -f $RDK_PATH/getPartnerId.sh ]; then
+@@ -1007,6 +1007,11 @@ sendTLSRequest()
+         if [ "$mTLS_RPI" == "true" ] ; then
+             MTLSCMD=" -vv --cert-type pem --cert /etc/ssl/certs/refplat-xconf-cpe-clnt.xcal.tv.cert.pem --key /tmp/xconf-file.tmp"
+             CURL_CMD="curl $TLS$MTLSCMD --connect-timeout $CURL_TLS_TIMEOUT $CURL_OPTION '%{http_code} %{remote_ip} %{remote_port}\n' -d \"$JSONSTR\" -o \"$FILENAME\" \"$CLOUD_URL\" -m 10"
++        elif [ "$COMMUNITY_BUILDS" == "true" ] ; then
++            MTLSCMD=""
++            #Workaround for image upgrade
++            #CURL_CMD=""
++            CURL_CMD="curl $TLS$MTLSCMD --connect-timeout $CURL_TLS_TIMEOUT $CURL_OPTION '%{http_code} %{remote_ip} %{remote_port}\n' -d \"$JSONSTR\" -o \"$FILENAME\" \"$CLOUD_URL\" -m 10"
+         else
+             swupdateLog "Fetching MTLS credential for Xconf"
+             swupdateLog "MTLS creds for Xconf fetched"
+@@ -1020,6 +1025,10 @@ sendTLSRequest()
+               swupdateLog "CURL_CMD: `echo "$CURL_CMD" | sed 's/devicecert_1.*-connect/devicecert_1.pk12<masked>--connect/' | sed 's/staticXpkiCr.*connect/staticXpkiCrt.pk12<masked>--connect/'`"
+               eval $CURL_CMD > $CURL_INFO
+               TLSRet=$?
++       #Workaround for image upgrade
++        elif [ "$COMMUNITY_BUILDS" == "true" ] ; then
++              eval $CURL_CMD > $CURL_INFO
++              TLSRet=$?
+         else
+               TLSRet=` exec_curl_mtls "$CURL_CMD" "swupdateLog"`
+               cat $HTTP_CODE > $CURL_INFO
+@@ -1053,6 +1062,10 @@ sendTLSRequest()
+         swupdateLog "MTLS creds for SSR fetched"
+ 
+         COMMON_CURL_PARAMS="$TLS --connect-timeout $CURL_TLS_TIMEOUT"
++       #Workaround for image upgrade
++       if [ "$COMMUNITY_BUILDS" == "true" ] ; then
++           COMMON_CURL_PARAMS="curl $TLS --connect-timeout $CURL_TLS_TIMEOUT"
++        fi
+         if [ "$isThrottleEnabled" = "true" ] && [ ! -z "$VIDEO" ]; then
+            if [ "$cloudImmediateRebootFlag" != "true" ]; then
+               swupdateLog "Video is Streaming. Hence, Setting the limit-rate to $TOPSPEED"
+@@ -1094,6 +1107,11 @@ sendTLSRequest()
+                  wait $CurlPid
+                  cat $HTTP_CODE > $CURL_INFO
+                  TLSRet=$(tail -n 1 $CURL_PROGRESS | sed -n 's/[^0-9]*\([0-9]\+\).*/\1/p')
++            #Workaround for image upgrade
++            elif [ "$COMMUNITY_BUILDS" == "true" ] ; then
++                 eval $FULL_IMG_CURL_CMD &> $CURL_PROGRESS
++                 TLSRet=$?
++                 awk 'NR==4' $CURL_PROGRESS > $CURL_INFO
+             else
+                  TLSRet=` exec_curl_mtls "$FULL_IMG_CURL_CMD" "swupdateLog"`
+                  cat $HTTP_CODE > $CURL_INFO
+@@ -2338,7 +2356,9 @@ processJsonResponse()
+     rdmCatalogueVersion=$($JSONQUERY -f $FILENAME -p rdmCatalogueVersion)
+     
+     ipv4cloudFWLocation=$cloudFWLocation
+-    cloudFWLocation=`echo $cloudFWLocation | sed "s/http:/https:/g"`
++    if [ "$COMMUNITY_BUILDS" == "true" ] ; then
++        cloudFWLocation=`echo $cloudFWLocation | sed "s/http:/https:/g"`
++    fi
+     ipv6cloudFWLocation=`echo $ipv6cloudFWLocation | sed "s/http:/https:/g"`
+ 
+     swupdateLog "cloudFWFile: $cloudFWFile"
+-- 
+2.17.1
+
