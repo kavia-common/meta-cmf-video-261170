@@ -1,0 +1,1277 @@
+From c9db23e82846b7586a5168b5e0f912c6c66fa1fb Mon Sep 17 00:00:00 2001
+From: Aswin M <Aswin_M@comcast.com>
+Date: Wed, 29 May 2024 07:40:58 +0100
+Subject: [PATCH] Enable-Memcr-Hibernate-support
+
+---
+ Source/CMakeLists.txt                         |   6 +
+ Source/WPEFramework/CMakeLists.txt            |   7 +
+ Source/WPEFramework/Config.h                  |  62 ++++++
+ Source/WPEFramework/Controller.cpp            |  37 ++++
+ Source/WPEFramework/Controller.h              |   5 +-
+ Source/WPEFramework/ControllerJsonRpc.cpp     |  27 +++
+ Source/WPEFramework/PluginServer.cpp          | 209 +++++++++++++++++-
+ Source/WPEFramework/PluginServer.h            |  23 +-
+ .../WPEFramework/json/JsonData_Controller.h   |  17 ++
+ Source/com/Communicator.h                     |  10 +
+ Source/core/Portability.h                     |   5 +-
+ Source/core/ProcessInfo.h                     |  22 +-
+ Source/hibernate/CMakeLists.txt               |  68 ++++++
+ .../hibernate/checkpointlib/CheckpointLib.c   |  58 +++++
+ .../checkpointserver/CheckpointServer.c       | 195 ++++++++++++++++
+ Source/hibernate/common/Log.h                 |  10 +
+ Source/hibernate/hibernate.h                  |  38 ++++
+ Source/plugins/IShell.h                       |   3 +
+ Source/plugins/MetaData.cpp                   |   1 +
+ Source/plugins/MetaData.h                     |   1 +
+ Source/plugins/Service.h                      |   4 +
+ cmake/modules/FindMemcr.cmake                 |  49 ++++
+ 22 files changed, 847 insertions(+), 10 deletions(-)
+ create mode 100644 Source/hibernate/CMakeLists.txt
+ create mode 100644 Source/hibernate/checkpointlib/CheckpointLib.c
+ create mode 100644 Source/hibernate/checkpointserver/CheckpointServer.c
+ create mode 100644 Source/hibernate/common/Log.h
+ create mode 100644 Source/hibernate/hibernate.h
+ create mode 100644 cmake/modules/FindMemcr.cmake
+
+diff --git a/Source/CMakeLists.txt b/Source/CMakeLists.txt
+index 073c1e86..fc878ac5 100644
+--- a/Source/CMakeLists.txt
++++ b/Source/CMakeLists.txt
+@@ -57,6 +57,8 @@ option(DEADLOCK_DETECTION
+         "Enable deadlock detection tooling." OFF)
+ option(WARNING_REPORTING
+         "Include warning reporting in the build." OFF)
++option(HIBERNATESUPPORT
++        "Include hibernate support in the build." ON)
+ 
+ if(HIDE_NON_EXTERNAL_SYMBOLS)
+     set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+@@ -146,3 +148,7 @@ if(EXECUTABLE)
+     add_subdirectory(WPEFramework)
+ endif()
+ 
++if(HIBERNATESUPPORT)
++    add_subdirectory(hibernate)
++endif()
++
+diff --git a/Source/WPEFramework/CMakeLists.txt b/Source/WPEFramework/CMakeLists.txt
+index a4a90265..3c7570b8 100644
+--- a/Source/WPEFramework/CMakeLists.txt
++++ b/Source/WPEFramework/CMakeLists.txt
+@@ -79,6 +79,13 @@ if (PROCESSCONTAINERS)
+             PROCESSCONTAINERS_ENABLED=1)
+ endif(PROCESSCONTAINERS)
+ 
++if(HIBERNATESUPPORT)
++    target_link_libraries(${TARGET} PRIVATE
++        ${NAMESPACE}Hibernate::${NAMESPACE}Hibernate)
++    target_compile_definitions(${TARGET} PUBLIC
++         HIBERNATE_SUPPORT_ENABLED=1)
++endif()
++
+ set_target_properties(${TARGET} PROPERTIES
+         CXX_STANDARD 11
+         CXX_STANDARD_REQUIRED YES
+diff --git a/Source/WPEFramework/Config.h b/Source/WPEFramework/Config.h
+index c64e3ea3..c6d0eab3 100644
+--- a/Source/WPEFramework/Config.h
++++ b/Source/WPEFramework/Config.h
+@@ -307,6 +307,44 @@ namespace PluginHost {
+ 
+ #endif
+ 
++#ifdef HIBERNATE_SUPPORT_ENABLED
++            class HibernateConfig : public Core::JSON::Container {
++            public:
++                HibernateConfig()
++                    : Locator(_T("127.0.0.1:12345"))
++                {
++
++                    Add(_T("locator"), &Locator);
++                }
++                HibernateConfig(const HibernateConfig& copy)
++                    : Locator(copy.Locator)
++                {
++                    Add(_T("locator"), &Locator);
++                }
++                HibernateConfig(HibernateConfig&& move)
++                    : Locator(std::move(move.Locator))
++                {
++                    Add(_T("locator"), &Locator);
++                }
++                ~HibernateConfig() override = default;
++
++                HibernateConfig& operator=(const HibernateConfig& RHS)
++                {
++                    Locator = RHS.Locator;
++                    return (*this);
++                }
++                HibernateConfig& operator=(HibernateConfig&& move)
++                {
++                    if (this != &move) {
++                        Locator = std::move(move.Locator);
++                    }
++                    return (*this);
++                }
++
++                Core::JSON::String Locator;
++            };
++#endif
++
+         public:
+             JSONConfig(const Config&) = delete;
+             JSONConfig& operator=(const Config&) = delete;
+@@ -357,6 +395,9 @@ namespace PluginHost {
+ #endif
+                 , LinkerPluginPaths()
+                 , Observe()
++#ifdef HIBERNATE_SUPPORT_ENABLED
++                , Hibernate()
++#endif
+             {
+                 // No IdleTime
+                 Add(_T("version"), &Version);
+@@ -401,6 +442,9 @@ namespace PluginHost {
+ #endif
+                 Add(_T("linkerpluginpaths"), &LinkerPluginPaths);
+                 Add(_T("observe"), &Observe);
++#ifdef HIBERNATE_SUPPORT_ENABLED
++                Add(_T("hibernate"), &Hibernate);
++#endif
+             }
+             ~JSONConfig() override = default;
+ 
+@@ -443,6 +487,9 @@ namespace PluginHost {
+ #endif
+             Core::JSON::ArrayType<Core::JSON::String> LinkerPluginPaths;
+             Observables Observe;
++#ifdef HIBERNATE_SUPPORT_ENABLED
++            HibernateConfig Hibernate;
++#endif
+         };
+ 
+     public:
+@@ -602,6 +649,9 @@ PUSH_WARNING(DISABLE_WARNING_THIS_IN_MEMBER_INITIALIZER_LIST)
+             , _ProcessContainersLogging()
+             #endif
+             , _linkerPluginPaths()
++            #ifdef HIBERNATE_SUPPORT_ENABLED
++            , _hibernateLocator()
++            #endif
+         {
+             JSONConfig config;
+ 
+@@ -613,6 +663,9 @@ PUSH_WARNING(DISABLE_WARNING_THIS_IN_MEMBER_INITIALIZER_LIST)
+                 _JSONRPCPrefix = '/' + config.JSONRPC.Value();
+ #ifdef PROCESSCONTAINERS_ENABLED
+                 _ProcessContainersLogging = config.ProcessContainers.Logging.Value();
++#endif
++#ifdef HIBERNATE_SUPPORT_ENABLED
++                _hibernateLocator = config.Hibernate.Locator.Value();
+ #endif
+                 _volatilePath = Core::Directory::Normalize(config.VolatilePath.Value());
+                 _persistentPath = Core::Directory::Normalize(config.PersistentPath.Value());
+@@ -752,6 +805,12 @@ POP_WARNING()
+             return (_ProcessContainersLogging);
+         }
+ #endif
++
++#ifdef HIBERNATE_SUPPORT_ENABLED
++        inline const string& HibernateLocator() const {
++            return (_hibernateLocator);
++        }
++#endif
+         inline const string& VolatilePath() const
+         {
+             return (_volatilePath);
+@@ -1035,6 +1094,9 @@ POP_WARNING()
+         string _ProcessContainersLogging;
+ #endif
+         std::vector<std::string> _linkerPluginPaths;
++#ifdef HIBERNATE_SUPPORT_ENABLED
++        string _hibernateLocator;
++#endif
+     };
+ }
+ }
+diff --git a/Source/WPEFramework/Controller.cpp b/Source/WPEFramework/Controller.cpp
+index 10d29fb7..dcd410fb 100644
+--- a/Source/WPEFramework/Controller.cpp
++++ b/Source/WPEFramework/Controller.cpp
+@@ -321,6 +321,43 @@ namespace Plugin {
+         return result;
+     }
+ 
++    uint32_t Controller::Hibernate(const string& callsign, const uint32_t timeout)
++    {
++        uint32_t result = Core::ERROR_BAD_REQUEST;
++        const string controllerName = _pluginServer->Controller()->Callsign();
++
++        if ((callsign.empty() == false) && (callsign != controllerName)) {
++            Core::ProxyType<PluginHost::Server::Service> service;
++
++            if (_pluginServer->Services().FromIdentifier(callsign, service) != Core::ERROR_NONE) {
++                result = Core::ERROR_UNKNOWN_KEY;
++            }
++            else {
++                result = service->Hibernate(timeout);
++            }
++        }
++        return (result);
++    }
++
++    uint32_t Controller::Wakeup(const string& callsign, const uint32_t timeout)
++    {
++        uint32_t result = Core::ERROR_BAD_REQUEST;
++        const string controllerName = _pluginServer->Controller()->Callsign();
++
++        if ((callsign.empty() == false) && (callsign != controllerName)) {
++            Core::ProxyType<PluginHost::Server::Service> service;
++
++            if (_pluginServer->Services().FromIdentifier(callsign, service) != Core::ERROR_NONE) {
++                result = Core::ERROR_UNKNOWN_KEY;
++            }
++            else {
++                result = service->Wakeup(timeout);
++            }
++        }
++        return (result);
++ 
++    }
++
+     Core::ProxyType<Web::Response> Controller::GetMethod(Core::TextSegmentIterator& index) const
+     {
+         Core::ProxyType<Web::Response> result(PluginHost::IFactories::Instance().Response());
+diff --git a/Source/WPEFramework/Controller.h b/Source/WPEFramework/Controller.h
+index d7dd861c..59e9d324 100644
+--- a/Source/WPEFramework/Controller.h
++++ b/Source/WPEFramework/Controller.h
+@@ -357,7 +357,8 @@ POP_WARNING()
+         uint32_t Configuration(const string& callsign, const string& configuration) override;
+ 
+         uint32_t Clone(const string& basecallsign, const string& newcallsign) override;
+-
++        uint32_t Hibernate(const string& callsign, const uint32_t timeout);
++        uint32_t Wakeup(const string& callsign, const uint32_t timeout);
+         //  IUnknown methods
+         // -------------------------------------------------------------------------------------------------------
+         BEGIN_INTERFACE_MAP(Controller)
+@@ -410,6 +411,8 @@ POP_WARNING()
+         uint32_t endpoint_activate(const JsonData::Controller::ActivateParamsInfo& params);
+         uint32_t endpoint_clone(const JsonData::Controller::CloneParamsInfo& params, Core::JSON::String& response);
+         uint32_t endpoint_deactivate(const JsonData::Controller::ActivateParamsInfo& params);
++        uint32_t endpoint_hibernate(const JsonData::Controller::HibernateParamsInfo& params);
++        uint32_t endpoint_wakeup(const JsonData::Controller::HibernateParamsInfo& params);
+         uint32_t endpoint_unavailable(const JsonData::Controller::ActivateParamsInfo& params);
+         uint32_t endpoint_startdiscovery(const JsonData::Controller::StartdiscoveryParamsData& params);
+         uint32_t endpoint_storeconfig();
+diff --git a/Source/WPEFramework/ControllerJsonRpc.cpp b/Source/WPEFramework/ControllerJsonRpc.cpp
+index f806aadb..6eef8d3c 100644
+--- a/Source/WPEFramework/ControllerJsonRpc.cpp
++++ b/Source/WPEFramework/ControllerJsonRpc.cpp
+@@ -38,6 +38,8 @@ namespace Plugin {
+         Register<ActivateParamsInfo,void>(_T("unavailable"), &Controller::endpoint_unavailable, this);
+         Register<ActivateParamsInfo,void>(_T("suspend"), &Controller::endpoint_suspend, this);
+         Register<ActivateParamsInfo,void>(_T("resume"), &Controller::endpoint_resume, this);
++        Register<HibernateParamsInfo,void>(_T("hibernate"), &Controller::endpoint_hibernate, this);
++        Register<HibernateParamsInfo,void>(_T("wakeup"), &Controller::endpoint_wakeup, this);
+         Register<StartdiscoveryParamsData,void>(_T("startdiscovery"), &Controller::endpoint_startdiscovery, this);
+         Register<void,void>(_T("storeconfig"), &Controller::endpoint_storeconfig, this);
+         Register<DeleteParamsData,void>(_T("delete"), &Controller::endpoint_delete, this);
+@@ -65,6 +67,8 @@ namespace Plugin {
+         Unregister(_T("unavailable"));
+         Unregister(_T("deactivate"));
+         Unregister(_T("activate"));
++        Unregister(_T("hibernate"));
++        Unregister(_T("wakeup"));
+         Unregister(_T("configuration"));
+         Unregister(_T("environment"));
+         Unregister(_T("discoveryresults"));
+@@ -78,6 +82,29 @@ namespace Plugin {
+     // API implementation
+     //
+ 
++    // Method: hibernate - Hibernates a plugin
++    // Return codes:
++    //  - ERROR_NONE: Success
++    //  - ERROR_BAD_REQUEST: Request is invalid
++    //  - ERROR_UNKNOWN_KEY: The plugin does not exist
++    //  - ERROR_OPENING_FAILED: Failed to activate the plugin
++    //  - ERROR_ILLEGAL_STATE: Current state of the plugin does not allow activation
++    //  - ERROR_INPROC: Plugin running within Thunder process, hibernate not allowed
++    uint32_t Controller::endpoint_hibernate(const JsonData::Controller::HibernateParamsInfo& params) {
++        return (Hibernate(params.Callsign.Value(), params.Timeout.Value()));
++    }
++
++    // Method: wakeup - Wakeups a plugin
++    // Return codes:
++    //  - ERROR_NONE: Success
++    //  - ERROR_BAD_REQUEST: Request is invalid
++    //  - ERROR_UNKNOWN_KEY: The plugin does not exist
++    //  - ERROR_OPENING_FAILED: Failed to wakeup the plugin
++    //  - ERROR_ILLEGAL_STATE: Current state of the plugin does not allow wakeup
++    uint32_t Controller::endpoint_wakeup(const JsonData::Controller::HibernateParamsInfo& params) {
++        return (Wakeup(params.Callsign.Value(), params.Timeout.Value()));
++    }
++
+     // Method: activate - Activates a plugin
+     // Return codes:
+     //  - ERROR_NONE: Success
+diff --git a/Source/WPEFramework/PluginServer.cpp b/Source/WPEFramework/PluginServer.cpp
+index 1a83a7ea..77c6bdb0 100644
+--- a/Source/WPEFramework/PluginServer.cpp
++++ b/Source/WPEFramework/PluginServer.cpp
+@@ -28,6 +28,10 @@
+ #include "../processcontainers/ProcessContainer.h"
+ #endif
+ 
++#ifdef HIBERNATE_SUPPORT_ENABLED
++#include "../hibernate/hibernate.h"
++#endif
++
+ namespace WPEFramework {
+ 
+ ENUM_CONVERSION_BEGIN(Core::ProcessInfo::scheduler)
+@@ -322,6 +326,9 @@ namespace PluginHost
+         } else if ((currentState == IShell::UNAVAILABLE) || (currentState == IShell::DEACTIVATION) || (currentState == IShell::DESTROYED)) {
+             Unlock();
+             result = Core::ERROR_ILLEGAL_STATE;
++        } else if (currentState == IShell::state::HIBERNATED) {
++            result = Wakeup(3000);
++            Unlock();
+         } else if ((currentState == IShell::DEACTIVATED) || (currentState == IShell::PRECONDITION)) {
+ 
+             // Load the interfaces, If we did not load them yet...
+@@ -480,7 +487,7 @@ namespace PluginHost
+ 
+         if (currentState == IShell::ACTIVATION) {
+             result = Core::ERROR_INPROGRESS;
+-        } else if ((currentState == IShell::DEACTIVATION) || (currentState == IShell::DESTROYED)) {
++        } else if ((currentState == IShell::DEACTIVATION) || (currentState == IShell::DESTROYED) || (currentState == IShell::state::HIBERNATED)) {
+             result = Core::ERROR_ILLEGAL_STATE;
+         } else if (currentState == IShell::DEACTIVATED) {
+ 
+@@ -525,7 +532,7 @@ namespace PluginHost
+             result = Core::ERROR_INPROGRESS;
+         } else if ((currentState == IShell::ACTIVATION && why != IShell::INITIALIZATION_FAILED) || (currentState == IShell::DESTROYED)) {
+             result = Core::ERROR_ILLEGAL_STATE;
+-        } else if ( (currentState == IShell::ACTIVATION && why == IShell::INITIALIZATION_FAILED) || (currentState == IShell::UNAVAILABLE) || (currentState == IShell::ACTIVATED) || (currentState == IShell::PRECONDITION)) {
++        } else if ( (currentState == IShell::ACTIVATION && why == IShell::INITIALIZATION_FAILED) || (currentState == IShell::UNAVAILABLE) || (currentState == IShell::ACTIVATED) || (currentState == IShell::PRECONDITION) || (currentState == IShell::state::HIBERNATED) ) {
+             const Core::EnumerateType<PluginHost::IShell::reason> textReason(why);
+ 
+             const string className(PluginHost::Service::Configuration().ClassName.Value());
+@@ -533,6 +540,18 @@ namespace PluginHost
+ 
+             _reason = why;
+ 
++
++            if(currentState == IShell::state::HIBERNATED)
++            {
++                uint32_t wakeupResult = Wakeup(3000);
++                if(wakeupResult != Core::ERROR_NONE)
++                {
++                    //Force Activated state
++                    State(ACTIVATED);
++                }
++                currentState = ACTIVATED;
++            }
++
+             if ( (currentState == IShell::ACTIVATION) || (currentState == IShell::ACTIVATED)) {
+                 ASSERT(_handler != nullptr);
+ 
+@@ -677,6 +696,192 @@ namespace PluginHost
+         return (result);
+ 
+     }
++    
++    uint32_t  Server::Service::Hibernate(const uint32_t timeout VARIABLE_IS_NOT_USED) /* override */ {
++        uint32_t result = Core::ERROR_NONE;
++
++        Lock();
++
++        IShell::state currentState(State());
++
++        if (currentState != IShell::state::ACTIVATED) {
++            result = Core::ERROR_ILLEGAL_STATE;
++        }
++        else if (_connection == nullptr) {
++            result = Core::ERROR_INPROC;
++        }
++        else {
++            // Oke we have an Connection so there is something to Hibernate..
++            RPC::IMonitorableProcess* local = _connection->QueryInterface< RPC::IMonitorableProcess>();
++
++            if (local == nullptr) {
++                result = Core::ERROR_BAD_REQUEST;
++            }
++            else {
++                State(IShell::HIBERNATED);
++#ifdef HIBERNATE_SUPPORT_ENABLED
++                Core::process_t parentPID = local->ParentPID();
++                local->Release();
++                Unlock();
++
++                TRACE(Activity, (_T("Hibernation of plugin [%s] process [%u]"), Callsign().c_str(), parentPID));
++                result = HibernateProcess(timeout, parentPID, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++                Lock();
++                if (State() != IShell::HIBERNATED) {
++                    SYSLOG(Logging::Startup, (_T("Hibernation aborted of plugin [%s] process [%u]"), Callsign().c_str(), parentPID));
++                    result = Core::ERROR_ABORTED;
++                }
++                Unlock();
++
++                if (result == HIBERNATE_ERROR_NONE) {
++                    result = HibernateChildren(parentPID, timeout);
++                }
++
++                if (result != Core::ERROR_NONE && result != Core::ERROR_ABORTED) {
++                    // try to wakeup Parent process to revert Hibernation and recover
++                    TRACE(Activity, (_T("Wakeup plugin [%s] process [%u] on Hibernate error [%d]"), Callsign().c_str(), parentPID, result));
++                    WakeupProcess(timeout, parentPID, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++                }
++
++                Lock();
++#else
++                local->Release();
++                result = Core::ERROR_NONE;
++#endif
++                if (result == Core::ERROR_NONE) {
++                    if (State() == IShell::state::HIBERNATED) {
++                        SYSLOG(Logging::Startup, ("Hibernated plugin [%s]:[%s]", ClassName().c_str(), Callsign().c_str()));
++                    } else {
++                        // wakeup occured right after hibernation finished
++                        SYSLOG(Logging::Startup, ("Hibernation aborted of plugin [%s]:[%s]", ClassName().c_str(), Callsign().c_str()));
++                        result = Core::ERROR_ABORTED;
++                    }
++                }
++                else if (State() == IShell::state::HIBERNATED) {
++                    State(IShell::ACTIVATED);
++                    SYSLOG(Logging::Startup, (_T("Hibernation error [%d] of [%s]:[%s]"), result, ClassName().c_str(), Callsign().c_str()));
++                }
++            }
++        }
++        Unlock();
++
++        return (result);
++
++    }
++
++    uint32_t Server::Service::Wakeup(const uint32_t timeout VARIABLE_IS_NOT_USED) {
++        uint32_t result = Core::ERROR_NONE;
++
++        IShell::state currentState(State());
++
++        if (currentState != IShell::state::HIBERNATED) {
++            result = Core::ERROR_ILLEGAL_STATE;
++        }
++        else {
++            ASSERT(_connection != nullptr);
++
++            // Oke we have an Connection so there is something to Wakeup..
++            RPC::IMonitorableProcess* local = _connection->QueryInterface< RPC::IMonitorableProcess>();
++
++            if (local == nullptr) {
++                result = Core::ERROR_BAD_REQUEST;
++            }
++            else {
++#ifdef HIBERNATE_SUPPORT_ENABLED
++                Core::process_t parentPID = local->ParentPID();
++
++                // There is no recovery path while doing Wakeup, don't care about errors
++                WakeupChildren(parentPID, timeout);
++
++                TRACE(Activity, (_T("Wakeup of plugin [%s] process [%u]"), Callsign().c_str(), parentPID));
++                result = WakeupProcess(timeout, parentPID, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++#else
++                result = Core::ERROR_NONE;
++#endif
++                if (result == Core::ERROR_NONE) {
++                    State(ACTIVATED);
++                    SYSLOG(Logging::Startup, (_T("Activated plugin from hibernation [%s]:[%s]"), ClassName().c_str(), Callsign().c_str()));
++                }
++                local->Release();
++            }
++        }
++
++        return (result);
++    }
++
++#ifdef HIBERNATE_SUPPORT_ENABLED
++    uint32_t Server::Service::HibernateChildren(const Core::process_t parentPID, const uint32_t timeout)
++    {
++        uint32_t result = Core::ERROR_NONE;
++        Core::ProcessInfo::Iterator children(parentPID);
++        std::vector<Core::process_t> childrenPIDs;
++
++        if (children.Count() > 0) {
++
++            while (children.Next()) {
++                childrenPIDs.push_back(children.Current().Id());
++            }
++
++            for (auto iter = childrenPIDs.begin(); iter != childrenPIDs.end(); ++iter) {
++                TRACE(Activity, (_T("Hibernation of plugin [%s] child process [%u]"), Callsign().c_str(), *iter));
++                Lock();
++                if (State() != IShell::HIBERNATED) {
++                    SYSLOG(Logging::Startup, (_T("Hibernation aborted of plugin [%s] child process [%u]"), Callsign().c_str(), *iter));
++                    result = Core::ERROR_ABORTED;
++                    Unlock();
++                    break;
++                }
++                Unlock();
++                result = HibernateProcess(timeout, *iter, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++                if (result == HIBERNATE_ERROR_NONE) {
++                    // Hibernate Children of this process
++                    result = HibernateChildren(*iter, timeout);
++                    if (result == Core::ERROR_ABORTED) {
++                        break;
++                    }
++                }
++
++                if (result != HIBERNATE_ERROR_NONE) {
++                    // try to recover by reverting current Hibernations
++                    TRACE(Activity, (_T("Wakeup plugin [%s] process [%u] on Hibernate error [%d]"), Callsign().c_str(), *iter, result));
++                    WakeupProcess(timeout, *iter, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++                    // revert previous Hibernations and break
++                    while (iter != childrenPIDs.begin()) {
++                        --iter;
++                        WakeupChildren(*iter, timeout);
++                        TRACE(Activity, (_T("Wakeup plugin [%s] process [%u] on Hibernate error [%d]"), Callsign().c_str(), *iter, result));
++                        WakeupProcess(timeout, *iter, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++                    }
++                    break;
++                }
++            }
++        }
++
++        return result;
++    }
++
++    uint32_t Server::Service::WakeupChildren(const Core::process_t parentPID, const uint32_t timeout)
++    {
++        uint32_t result = Core::ERROR_NONE;
++        Core::ProcessInfo::Iterator children(parentPID);
++
++        if (children.Count() > 0) {
++            // make sure to wakeup PIDs in opposite order to hibernation
++            // to quickly go over not hibernated PIDs and abort currently processed
++            children.Reset(false);
++            while (children.Previous()) {
++                // Wakeup children of this process
++                // There is no recovery path while doing Wakeup, don't care about errors
++                WakeupChildren(children.Current().Id(), timeout);
++                TRACE(Activity, (_T("Wakeup of plugin [%s] child process [%u]"), Callsign().c_str(), children.Current().Id()));
++                result = WakeupProcess(timeout, children.Current().Id(), _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
++            }
++        }
++
++        return result;
++    }
++#endif
++
+ 
+     /* virtual */ uint32_t Server::Service::Submit(const uint32_t id, const Core::ProxyType<Core::JSON::IElement>& response)
+     {
+diff --git a/Source/WPEFramework/PluginServer.h b/Source/WPEFramework/PluginServer.h
+index 0977930e..a97ca70e 100644
+--- a/Source/WPEFramework/PluginServer.h
++++ b/Source/WPEFramework/PluginServer.h
+@@ -812,8 +812,16 @@ namespace PluginHost {
+                     Unlock();
+ 
+                     result = Core::ProxyType<Core::JSONRPC::Message>(IFactories::Instance().JSONRPC());
+-                    result->Error.SetError(Core::ERROR_UNAVAILABLE);
+-                    result->Error.Text = _T("Service is not active");
++                    if(IsHibernated() == true)
++                    {
++                        result->Error.SetError(Core::ERROR_HIBERNATED);
++                        result->Error.Text = _T("Service is hibernated");
++                    }
++                    else
++                    {
++                        result->Error.SetError(Core::ERROR_UNAVAILABLE);
++                        result->Error.Text = _T("Service is not active");
++                    }
+                     result->Id = message.Id;
+                 }
+                 else {
+@@ -1057,6 +1065,8 @@ namespace PluginHost {
+             uint32_t Activate(const reason) override;
+             uint32_t Deactivate(const reason) override;
+             uint32_t Unavailable(const reason) override;
++            uint32_t Hibernate(const uint32_t timeout = 10000 /*ms*/) override;
++            uint32_t Wakeup(const uint32_t timeout);
+             reason Reason() const override
+             {
+                 return (_reason);
+@@ -1066,7 +1076,6 @@ namespace PluginHost {
+             uint32_t Resume(const reason);
+             bool HasVersionSupport(const string& number) const
+             {
+-
+                 return (number.length() > 0) && (std::all_of(number.begin(), number.end(), [](TCHAR item) { return std::isdigit(item); })) && (Service::IsSupported(static_cast<uint8_t>(atoi(number.c_str()))));
+             }
+ 
+@@ -1082,6 +1091,13 @@ namespace PluginHost {
+             }
+ 
+         private:
++            //uint32_t Wakeup(const uint32_t timeout);
++
++            #ifdef HIBERNATE_SUPPORT_ENABLED
++            uint32_t HibernateChildren(const Core::process_t parentPID, const uint32_t timeout);
++            uint32_t WakeupChildren(const Core::process_t parentPID, const uint32_t timeout);
++            #endif
++            
+             virtual std::vector<string> GetLibrarySearchPaths(const string& locator) const override
+             {
+                 std::vector<string> all_paths;
+@@ -1310,6 +1326,7 @@ namespace PluginHost {
+             RPC::IRemoteConnection* _connection;
+             uint32_t _lastId;
+             Metadata _metadata;
++            void* _hibernateStorage;
+ 
+             ServiceMap& _administrator;
+             static Core::ProxyType<Web::Response> _unavailableHandler;
+diff --git a/Source/WPEFramework/json/JsonData_Controller.h b/Source/WPEFramework/json/JsonData_Controller.h
+index a44886d4..95a74e9f 100644
+--- a/Source/WPEFramework/json/JsonData_Controller.h
++++ b/Source/WPEFramework/json/JsonData_Controller.h
+@@ -211,6 +211,23 @@ namespace JsonData {
+             Core::JSON::Boolean Active; // Denotes whether the subsystem is active (true)
+         }; // class SubsystemsParamsData
+ 
++        class HibernateParamsInfo : public Core::JSON::Container {
++        public:
++            HibernateParamsInfo()
++                : Core::JSON::Container()
++            {
++                Add(_T("callsign"), &Callsign);
++                Add(_T("timeout"), &Timeout);
++            }
++
++            HibernateParamsInfo(const HibernateParamsInfo&) = delete;
++            HibernateParamsInfo& operator=(const HibernateParamsInfo&) = delete;
++
++        public:
++            Core::JSON::String Callsign; // Plugin callsign
++            Core::JSON::DecUInt32 Timeout; // Timeoute in ms
++        }; // class HibernateParamsInfo
++
+     } // namespace Controller
+ 
+ } // namespace JsonData
+diff --git a/Source/com/Communicator.h b/Source/com/Communicator.h
+index c0249620..2094495d 100644
+--- a/Source/com/Communicator.h
++++ b/Source/com/Communicator.h
+@@ -465,6 +465,8 @@ namespace RPC {
+         ~IMonitorableProcess() override = default;
+ 
+         virtual string Callsign() const = 0;
++        
++        virtual Core::instance_id ParentPID() const = 0;
+     };
+ 
+     class EXTERNAL Communicator {
+@@ -590,6 +592,10 @@ namespace RPC {
+                 return (_process.Options());
+             }
+             void PostMortem() override;
++            
++            Core::instance_id ParentPID() const override {
++                return (static_cast<Core::instance_id>(_id));
++            }
+ 
+         private:
+             BEGIN_INTERFACE_MAP(LocalProcess)
+@@ -700,6 +706,10 @@ namespace RPC {
+                 return result;
+             }
+             void PostMortem() override;
++            
++            Core::instance_id ParentPID() const override {
++                return (static_cast<Core::instance_id>(_container->Pid()));
++            }
+ 
+         private:
+             BEGIN_INTERFACE_MAP(ContainerProcess)
+diff --git a/Source/core/Portability.h b/Source/core/Portability.h
+index ddf15ac5..d9bdec2d 100644
+--- a/Source/core/Portability.h
++++ b/Source/core/Portability.h
+@@ -845,7 +845,10 @@ namespace Core {
+         ERROR_CODE(ERROR_NOT_EXIST, 43) \
+         ERROR_CODE(ERROR_NOT_SUPPORTED, 44) \
+         ERROR_CODE(ERROR_INVALID_RANGE, 45) \
+-	ERROR_CODE(ERROR_COMPOSIT_OBJECT, 46)
++	ERROR_CODE(ERROR_COMPOSIT_OBJECT, 46) \
++        ERROR_CODE(ERROR_HIBERNATED, 47) \
++        ERROR_CODE(ERROR_INPROC, 48) \
++        ERROR_CODE(ERROR_ABORTED, 49)
+ 
+     #define ERROR_CODE(CODE, VALUE) CODE = VALUE,
+ 
+diff --git a/Source/core/ProcessInfo.h b/Source/core/ProcessInfo.h
+index 37bbb24c..02accd4b 100644
+--- a/Source/core/ProcessInfo.h
++++ b/Source/core/ProcessInfo.h
+@@ -136,10 +136,15 @@ namespace Core {
+             {
+                 return ((_index != 0) && (_index <= _pids.size()));
+             }
+-            inline void Reset()
++            inline void Reset(bool start = true)
+             {
+-                _index = 0;
+-                _current = _pids.begin();
++                if (start) {
++                    _index = 0;
++                    _current = _pids.begin();
++                } else {
++                    _index = _pids.size() + 1;
++                    _current = _pids.end();
++                }
+             }
+             bool Next()
+             {
+@@ -152,6 +157,17 @@ namespace Core {
+                 }
+                 return (_index <= _pids.size());
+             }
++            bool Previous()
++            {
++                if (_index > 0) {
++                    _index--;
++
++                    if (_index > 0) {
++                        _current--;
++                    }
++                }
++                return (_index > 0);
++            }
+             inline ProcessInfo Current() const
+             {
+                 ASSERT(IsValid() == true);
+diff --git a/Source/hibernate/CMakeLists.txt b/Source/hibernate/CMakeLists.txt
+new file mode 100644
+index 00000000..b997da1b
+--- /dev/null
++++ b/Source/hibernate/CMakeLists.txt
+@@ -0,0 +1,68 @@
++# If not stated otherwise in this file or this component's license file the
++# following copyright and licenses apply:
++#
++# Copyright 2020 Metrological
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++# http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++set(TARGET ${NAMESPACE}Hibernate)
++
++# Implementation options
++option(HIBERNATE_CHECKPOINTLIB "Use checkpoint lib implementation." OFF)
++option(HIBERNATE_CHECKPOINTSERVER "Use checkpoint server implementation." ON)
++
++# Construct a library object
++add_library(${TARGET} SHARED )
++
++# Selects implementation
++if (HIBERNATE_CHECKPOINTLIB)
++    target_sources(${TARGET} PRIVATE checkpointlib/CheckpointLib.c)
++elseif(HIBERNATE_CHECKPOINTSERVER)
++    target_sources(${TARGET} PRIVATE checkpointserver/CheckpointServer.c)
++endif()
++
++set(PUBLIC_HEADERS
++        hibernate.h
++        )
++
++set_target_properties(${TARGET} PROPERTIES
++        FRAMEWORK FALSE
++        PUBLIC_HEADER "${PUBLIC_HEADERS}"
++        VERSION ${VERSION}
++        SOVERSION ${VERSION_MAJOR}
++        )
++
++if(HIBERNATE_CHECKPOINTLIB)
++        find_package(Memcr REQUIRED)
++        target_link_libraries(${TARGET} PRIVATE MEMCR::MEMCR)
++        target_include_directories(${TARGET} PRIVATE MEMCR::MEMCR)
++elseif(HIBERNATE_CHECKPOINTSERVER)
++    # nothing to add here
++endif()
++
++install(
++        TARGETS ${TARGET}  EXPORT ${TARGET}Targets  # for downstream dependencies
++        ARCHIVE DESTINATION lib COMPONENT libs      # static lib
++        LIBRARY DESTINATION lib COMPONENT libs      # shared lib
++        RUNTIME DESTINATION bin COMPONENT libs      # binaries
++        FRAMEWORK DESTINATION bin COMPONENT libs    # for mac
++        PUBLIC_HEADER DESTINATION include/${NAMESPACE}/hibernate COMPONENT devel   # headers for mac (note the different component -> different package)
++        INCLUDES DESTINATION include/${NAMESPACE}/hibernate    # headers
++)
++
++InstallCMakeConfig(
++        TARGETS ${TARGET})
++
++InstallPackageConfig(
++        TARGETS ${TARGET}
++        DESCRIPTION "Enable ease of development for Hibernate support." )
+\ No newline at end of file
+diff --git a/Source/hibernate/checkpointlib/CheckpointLib.c b/Source/hibernate/checkpointlib/CheckpointLib.c
+new file mode 100644
+index 00000000..5db26726
+--- /dev/null
++++ b/Source/hibernate/checkpointlib/CheckpointLib.c
+@@ -0,0 +1,58 @@
++/*
++ * If not stated otherwise in this file or this component's LICENSE file the
++ * following copyright and licenses apply:
++ *
++ * Copyright 2020 Metrological
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++#define MODULE "CheckpointLib"
++
++#include "../hibernate.h"
++#include "../common/Log.h"
++
++//TODO: #include <memcr.h>
++#include <assert.h>
++#include <stdlib.h>
++
++typedef struct {
++    pid_t pid;
++} CheckpointMetaData;
++
++uint32_t HibernateProcess(const uint32_t timeout, const pid_t pid, const char data_dir[], const char volatile_dir[], void** storage)
++{
++    assert(*storage == NULL);
++    CheckpointMetaData* metaData = (CheckpointMetaData*) malloc(sizeof(CheckpointMetaData));
++    assert(metaData);
++
++    metaData->pid = pid;
++
++    *storage = (void*)(metaData);
++
++    //TODO: MEMCR_Checkpoint(timeoute, pid, data_dir, volatile_dir);
++
++    return HIBERNATE_ERROR_NONE;
++}
++
++uint32_t WakeupProcess(const uint32_t timeout, const pid_t pid, const char data_dir[], const char volatile_dir[], void** storage)
++{
++    assert(*storage != NULL);
++    CheckpointMetaData* metaData = (CheckpointMetaData*)(*storage);
++    assert(metaData->pid == pid);
++
++    //TODO: MEMCR_Resume(timeoute, pid, data_dir, volatile_dir);
++    free(metaData);
++    *storage = NULL;
++
++    return HIBERNATE_ERROR_NONE;
++}
+diff --git a/Source/hibernate/checkpointserver/CheckpointServer.c b/Source/hibernate/checkpointserver/CheckpointServer.c
+new file mode 100644
+index 00000000..867ba228
+--- /dev/null
++++ b/Source/hibernate/checkpointserver/CheckpointServer.c
+@@ -0,0 +1,195 @@
++/*
++ * If not stated otherwise in this file or this component's LICENSE file the
++ * following copyright and licenses apply:
++ *
++ * Copyright 2020 Metrological
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++#define MODULE "CheckpointServer"
++
++#include "../common/Log.h"
++#include "../hibernate.h"
++
++#include <arpa/inet.h>
++#include <assert.h>
++#include <stdbool.h>
++#include <stdlib.h>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <unistd.h>
++
++typedef enum {
++    MEMCR_CHECKPOINT = 100,
++    MEMCR_RESTORE
++} ServerRequestCode;
++
++typedef enum {
++    MEMCR_OK = 0,
++    MEMCR_ERROR = -1,
++    MEMCR_INVALID_PID = -2,
++    MEMCR_SOCKET_READ_ERROR = -3
++} ServerResponseCode;
++
++typedef struct {
++    ServerRequestCode reqCode;
++    pid_t pid;
++} __attribute__((packed)) ServerRequest;
++
++typedef struct {
++    ServerResponseCode respCode;
++} __attribute__((packed)) ServerResponse;
++
++static int Connect(const char* serverLocator, uint32_t timeoutMs)
++{
++    int cd = -1;
++    struct sockaddr_in addrIn = { 0 };
++    struct sockaddr_un addrUn = { 0 };
++    struct sockaddr* addr = NULL;
++    size_t addrSize = 0;
++    char host[64] = { 0 };
++    char* port = NULL;
++    struct timeval rcvTimeout = { 0 };
++
++    rcvTimeout.tv_sec = timeoutMs / 1000;
++    rcvTimeout.tv_usec = (timeoutMs % 1000) * 1000;
++
++    // check if we have unix or tcp socket
++    if (strlen(serverLocator) == 0) {
++        LOGERR("Locator empty");
++        return -1;
++    }
++
++    if (serverLocator[0] == '/') {
++        // try to configure unix socket
++        cd = socket(PF_UNIX, SOCK_STREAM, 0);
++        if (cd < 0) {
++            LOGERR("Unix Socket create failed: %d", cd);
++            return false;
++        }
++
++        addrUn.sun_family = PF_UNIX;
++        strncpy(addrUn.sun_path, serverLocator, sizeof(addrUn.sun_path));
++        addr = (struct sockaddr*)&addrUn;
++        addrSize = sizeof(struct sockaddr_un);
++    } else {
++        // go on with inet socket
++        cd = socket(AF_INET, SOCK_STREAM, 0);
++        if (cd < 0) {
++            LOGERR("Inet Socket create failed");
++            return -1;
++        }
++
++        strncpy(host, serverLocator, 64);
++        port = strstr(host, ":");
++        if (port == NULL) {
++            LOGERR("Invalid Server Ip Address: %s", host);
++            return false;
++        }
++
++        // Add NULL delimer between host and port
++        *port = 0;
++        port++;
++
++        addrIn.sin_family = AF_INET;
++        addrIn.sin_addr.s_addr = inet_addr(host);
++        addrIn.sin_port = htons(atoi(port));
++
++        addr = (struct sockaddr*)&addrIn;
++        addrSize = sizeof(struct sockaddr_in);
++    }
++
++    setsockopt(cd, SOL_SOCKET, SO_RCVTIMEO, &rcvTimeout, sizeof(rcvTimeout));
++
++    int ret = connect(cd, addr, addrSize);
++    if (ret < 0) {
++        LOGERR("Socket connect failed: %d with %s", ret, serverLocator);
++        close(cd);
++        return -1;
++    }
++
++    return cd;
++}
++
++static bool SendRcvCmd(const ServerRequest* cmd, ServerResponse* resp, uint32_t timeoutMs, const char* serverLocator)
++{
++    int cd;
++    int ret;
++    struct sockaddr_in addr = { 0 };
++    resp->respCode = MEMCR_ERROR;
++
++    cd = Connect(serverLocator, timeoutMs);
++    if (cd < 0) {
++        LOGERR("Unnable to connect to %s", serverLocator);
++        return false;
++    }
++
++    ret = write(cd, cmd, sizeof(ServerRequest));
++    if (ret != sizeof(ServerRequest)) {
++        LOGERR("Socket write failed: ret %d, %m", ret);
++        close(cd);
++        return false;
++    }
++
++    ret = read(cd, resp, sizeof(ServerResponse));
++    if (ret != sizeof(ServerResponse)) {
++        LOGERR("Socket read failed: ret %d, %m", ret);
++        resp->respCode = MEMCR_SOCKET_READ_ERROR;
++        close(cd);
++        return false;
++    }
++
++    close(cd);
++
++    return (resp->respCode == MEMCR_OK);
++}
++
++uint32_t HibernateProcess(const uint32_t timeout, const pid_t pid, const char data_dir[], const char volatile_dir[], void** storage)
++{
++    ServerRequest req = {
++        .reqCode = MEMCR_CHECKPOINT,
++        .pid = pid
++    };
++    ServerResponse resp;
++
++    if (SendRcvCmd(&req, &resp, timeout, data_dir)) {
++        LOGINFO("Hibernate process PID %d success", pid);
++        return HIBERNATE_ERROR_NONE;
++    } else if (resp.respCode == MEMCR_SOCKET_READ_ERROR) {
++        LOGERR("Error Hibernate timeout process PID %d ret %d", pid, resp.respCode);
++        return HIBERNATE_ERROR_TIMEOUT;
++    } else {
++        LOGERR("Error Hibernate process PID %d ret %d", pid, resp.respCode);
++        return HIBERNATE_ERROR_GENERAL;
++    }
++}
++
++uint32_t WakeupProcess(const uint32_t timeout, const pid_t pid, const char data_dir[], const char volatile_dir[], void** storage)
++{
++    ServerRequest req = {
++        .reqCode = MEMCR_RESTORE,
++        .pid = pid
++    };
++    ServerResponse resp;
++
++    if (SendRcvCmd(&req, &resp, timeout, data_dir)) {
++        LOGINFO("Wakeup process PID %d success", pid);
++        return HIBERNATE_ERROR_NONE;
++    } else if (resp.respCode == MEMCR_INVALID_PID) {
++        LOGINFO("Wakeup process PID %d ret %d - INVALID PID, nothing to wakeup", pid, resp.respCode);
++        return HIBERNATE_ERROR_NONE;
++    }
++
++    LOGERR("Error Wakeup process PID %d ret %d", pid, resp.respCode);
++    return HIBERNATE_ERROR_GENERAL;
++}
+diff --git a/Source/hibernate/common/Log.h b/Source/hibernate/common/Log.h
+new file mode 100644
+index 00000000..be1b72b6
+--- /dev/null
++++ b/Source/hibernate/common/Log.h
+@@ -0,0 +1,10 @@
++#pragma once
++
++#include <stdio.h>
++
++#ifndef MODULE
++#define MODULE      "Hibernate"
++#endif
++
++#define LOGINFO(fmt, ...) do { fprintf(stdout, MODULE " [%s:%d] " fmt "\n", __FUNCTION__, __LINE__, ##__VA_ARGS__);fflush(stdout); } while (0)
++#define LOGERR(fmt, ...) do { fprintf(stderr, MODULE " [%s:%d] " fmt "\n", __FUNCTION__, __LINE__, ##__VA_ARGS__);fflush(stderr); } while (0)
+\ No newline at end of file
+diff --git a/Source/hibernate/hibernate.h b/Source/hibernate/hibernate.h
+new file mode 100644
+index 00000000..74c631dd
+--- /dev/null
++++ b/Source/hibernate/hibernate.h
+@@ -0,0 +1,38 @@
++/*
++ * If not stated otherwise in this file or this component's LICENSE file the
++ * following copyright and licenses apply:
++ *
++ * Copyright 2020 Metrological
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#pragma once
++
++#include <sys/types.h>
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" { 
++#endif
++
++#define HIBERNATE_ERROR_NONE        0
++#define HIBERNATE_ERROR_GENERAL     1
++#define HIBERNATE_ERROR_TIMEOUT     2
++
++uint32_t HibernateProcess(const uint32_t timeout, const pid_t pid, const char data_dir[], const char volatile_dir[], void** storage);
++uint32_t WakeupProcess(const uint32_t timeout, const pid_t pid, const char data_dir[], const char volatile_dir[], void** storage);
++
++#ifdef __cplusplus
++} 
++#endif
+diff --git a/Source/plugins/IShell.h b/Source/plugins/IShell.h
+index 12bf6eef..b0b3b0d6 100644
+--- a/Source/plugins/IShell.h
++++ b/Source/plugins/IShell.h
+@@ -73,6 +73,7 @@ namespace PluginHost {
+             ACTIVATED,
+             ACTIVATION,
+             PRECONDITION,
++            HIBERNATED,
+             DESTROYED
+         };
+ 
+@@ -261,6 +262,8 @@ namespace PluginHost {
+         virtual uint32_t Activate(const reason) = 0;
+         virtual uint32_t Deactivate(const reason) = 0;
+         virtual uint32_t Unavailable(const reason) = 0;
++        virtual uint32_t Hibernate(const uint32_t timeout) = 0;
++        virtual uint32_t Wakeup(const uint32_t timeout) = 0;
+         virtual reason Reason() const = 0;
+ 
+         // Method to access, in the main process space, the channel factory to submit JSON objects to be send.
+diff --git a/Source/plugins/MetaData.cpp b/Source/plugins/MetaData.cpp
+index ccc6db87..18c67111 100644
+--- a/Source/plugins/MetaData.cpp
++++ b/Source/plugins/MetaData.cpp
+@@ -44,6 +44,7 @@ ENUM_CONVERSION_BEGIN(PluginHost::MetaData::Channel::state)
+     { PluginHost::MetaData::Service::SUSPENDED, _TXT("suspended") },
+     { PluginHost::MetaData::Service::RESUMED, _TXT("resumed") },
+     { PluginHost::MetaData::Service::PRECONDITION, _TXT("precondition") },
++    { PluginHost::MetaData::Service::HIBERNATED, _TXT("hibernated") },
+ 
+     ENUM_CONVERSION_END(PluginHost::MetaData::Service::state)
+ 
+diff --git a/Source/plugins/MetaData.h b/Source/plugins/MetaData.h
+index 59856efe..318e3391 100644
+--- a/Source/plugins/MetaData.h
++++ b/Source/plugins/MetaData.h
+@@ -47,6 +47,7 @@ namespace PluginHost {
+                 ACTIVATION = PluginHost::IShell::ACTIVATION,
+                 DESTROYED = PluginHost::IShell::DESTROYED,
+                 PRECONDITION = PluginHost::IShell::PRECONDITION,
++                HIBERNATED = PluginHost::IShell::HIBERNATED,
+                 SUSPENDED,
+                 RESUMED
+             };
+diff --git a/Source/plugins/Service.h b/Source/plugins/Service.h
+index e4ae8f08..74221201 100644
+--- a/Source/plugins/Service.h
++++ b/Source/plugins/Service.h
+@@ -318,6 +318,10 @@ namespace PluginHost {
+         {
+             return (_state == ACTIVATED);
+         }
++        inline bool IsHibernated() const
++        {
++            return (_state == HIBERNATED);
++        }
+         inline bool HasError() const
+         {
+             return (_errorMessage.empty() == false);
+diff --git a/cmake/modules/FindMemcr.cmake b/cmake/modules/FindMemcr.cmake
+new file mode 100644
+index 00000000..105c1570
+--- /dev/null
++++ b/cmake/modules/FindMemcr.cmake
+@@ -0,0 +1,49 @@
++# If not stated otherwise in this file or this component's LICENSE file the
++# following copyright and licenses apply:
++#
++# Copyright 2020 Metrological
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++# http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++cmake_minimum_required(VERSION 3.7)
++
++# Be compatible even if a newer CMake version is available
++cmake_policy(VERSION 3.7...3.12)
++
++if(MEMCR_FIND_QUIETLY)
++    set(_MEMCR_MODE QUIET)
++elseif(MEMCR_FIND_REQUIRED)
++    set(_MEMCR_MODE REQUIRED)
++endif()
++
++find_library( MEMCR_LIBRARIES NAMES "checkpoint" )
++
++include(FindPackageHandleStandardArgs)
++# Sets the FOUND variable to TRUE if all required variables are present and set
++find_package_handle_standard_args(
++    MEMCR
++    REQUIRED_VARS
++    MEMCR_LIBRARIES
++)
++mark_as_advanced(MEMCR_LIBRARIES)
++
++if(MEMCR_FOUND AND NOT TARGET MEMCR::MEMCR)
++    add_library(MEMCR::MEMCR UNKNOWN IMPORTED)
++    set_target_properties(MEMCR::MEMCR PROPERTIES
++        IMPORTED_LINK_INTERFACE_LANGUAGES "C"
++        IMPORTED_LOCATION "${MEMCR_LIBRARIES}"
++        INTERFACE_LINK_LIBRARIES "checkpoint"
++    )
++else()
++    message(FATAL_ERROR "Some required variable(s) is (are) not found / set! Does Memcr exist?")
++endif()
+\ No newline at end of file
+-- 
+2.45.1
+
