@@ -40,6 +40,7 @@ PACKAGECONFIG_append = " ${@bb.utils.contains('DISTRO_FEATURES', 'enable-rdkv-bt
 PACKAGECONFIG[voiceremotecontrol] = "-DPLUGIN_REMOTECONTROL=ON, -DPLUGIN_REMOTECONTROL=OFF, ctrlm iarmmgrs iarmbus, ctrlm iarmmgrs iarmbus"
 
 PACKAGECONFIG[rialto] = "-DRIALTO_FEATURE=ON, -DRIALTO_FEATURE=OFF, rialto-servermanager-lib"
+PACKAGECONFIG[messagecontrol] = "-DPLUGIN_MESSAGECONTROL=ON,-DPLUGIN_MESSAGECONTROL=OFF,wpeframework-interfaces,wpeframework-interfaces"
 PACKAGECONFIG_append = " ${@bb.utils.contains('DISTRO_FEATURES', 'rialto', 'rialto', '', d)}"
 
 PACKAGECONFIG_remove = "${@bb.utils.contains('DISTRO_FEATURES', 'ctrlm', '', 'remotecontrol', d)}"
