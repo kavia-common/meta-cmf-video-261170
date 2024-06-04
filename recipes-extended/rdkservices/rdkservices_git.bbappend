@@ -10,6 +10,8 @@ SRC_URI += " file://rdkshell-changes-crash.patch"
 SRC_URI += " file://0001-OCDM-plugin-startup-failure.patch"
 SRC_URI += "file://BCM72180-483_DeviceIdentification_deviceId_acquisition.patch"
 
+SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'wpe_r4_4','file://R4.4.1_ILifeTime_Notification.patch','',d)} "
+
 inherit coverity
 #Common package config for all accelerator and rpi devices
 PACKAGECONFIG_remove =  " \
