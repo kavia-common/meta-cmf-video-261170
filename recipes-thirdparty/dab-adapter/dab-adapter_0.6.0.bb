@@ -8,10 +8,10 @@ inherit cargo
 # how to get dab-adapter could be as easy as but default to a git checkout:
 # SRC_URI += "crate://crates.io/dab-adapter/0.6.0"
 SRC_URI += "git://github.com/device-automation-bus/dab-adapter-rs.git;protocol=https;nobranch=1;branch=main"
-SRCREV = "85a4b05193f0672f6a5cd54f6a3b9d867d3c4b02"
+SRCREV = "aed82154eeffdd9bfb4e2a03d389a9ded3a04793"
 S = "${WORKDIR}/git"
 CARGO_SRC_DIR = ""
-PV:append = ".AUTOINC+85a4b05193"
+PV:append = ".AUTOINC+aed82154ee"
 
 # please note if you have entries that do not begin with crate://
 # you must change them to how that package can be fetched
