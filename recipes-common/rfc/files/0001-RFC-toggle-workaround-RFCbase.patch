@@ -1,0 +1,46 @@
+From 4d70a4d21bb5479f72adad91ac27c0ffa64d1a89 Mon Sep 17 00:00:00 2001
+From: Arikrishnan G <arikrishnan_g@comcast.com>
+Date: Thu, 6 Jun 2024 16:34:57 +0000
+Subject: [PATCH] RFC-toggle-workaround-RFCbase
+
+---
+ RFCbase.sh | 16 +++++++++-------
+ 1 file changed, 9 insertions(+), 7 deletions(-)
+
+diff --git a/RFCbase.sh b/RFCbase.sh
+index 442b37e..6acbe3b 100755
+--- a/RFCbase.sh
++++ b/RFCbase.sh
+@@ -164,10 +164,11 @@ tlsLog ()
+ #####################################################################
+ 
+ if [ "$DEVICE_TYPE" = "broadband" ] || [ "$DEVICE_TYPE" = "mediaclient" ]; then
+-   if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
+-      . $RDK_PATH/exec_curl_mtls.sh
+-   fi
+-else
++#Workaround for RFC toggle
++#   if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
++#      . $RDK_PATH/exec_curl_mtls.sh
++#   fi
++#else
+    CERT=""
+    if [ -f $RDK_PATH/mtlsUtils.sh ]; then
+        . $RDK_PATH/mtlsUtils.sh
+@@ -1305,9 +1306,10 @@ sendHttpRequestToServer()
+     if [ "$DEVICE_TYPE" = "broadband" ]; then
+         rfcLogging "MTLS enabled"
+         TLSRet=` exec_curl_mtls "$CURL_ARGS" "RFC" "$FQDN"`
+-    elif [ "$DEVICE_TYPE" = "mediaclient" ]; then
+-        rfcLogging "MTLS enabled"
+-	TLSRet=` exec_curl_mtls "$CURL_ARGS" "rfcLogging"`
++#Workaround for RFC toggle
++#    elif [ "$DEVICE_TYPE" = "mediaclient" ]; then
++#        rfcLogging "MTLS enabled"
++#	TLSRet=` exec_curl_mtls "$CURL_ARGS" "rfcLogging"`
+     else
+         # remove configsethash value from log
+         CURL_ARGS_LOG=`echo "$CURL_ARGS_LOG" | sed -e 's#configsethash:[^[:space:]]\+#configsethash:#g'`
+-- 
+2.17.1
+
