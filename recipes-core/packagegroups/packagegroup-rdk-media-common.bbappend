@@ -11,3 +11,4 @@ RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURE
 RDEPENDS_packagegroup-rdk-media-common += " rdkservices "
 RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURES', 'enable-dab', 'dab-adapter', '', d)}"
 RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURES', 'syslog-ng', 'syslog-ng', '', d)}"
+RDEPENDS_packagegroup-rdk-media-common += " ${@bb.utils.contains('DISTRO_FEATURES', 'RDKTV_APP_HIBERNATE', 'memcr', '', d)}"
