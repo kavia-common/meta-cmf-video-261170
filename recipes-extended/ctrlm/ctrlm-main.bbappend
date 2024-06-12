@@ -6,7 +6,7 @@ SRC_URI_append = " \
 "
 SRCREV_ctrlm-vendor = "${AUTOREV}"
 
-DEPENDS_append = " ctrlm-headers"
+DEPENDS_append = " ctrlm-headers xr-voice-sdk-headers"
 
 EXTRA_OECONF_append = " --enable-cpc"
 EXTRA_OECONF_append = " --enable-breakpad"
