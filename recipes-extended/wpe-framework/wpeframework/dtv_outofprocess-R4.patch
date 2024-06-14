@@ -610,17 +610,17 @@ index 0000000..b52a715
 +}
 +
 diff --git a/interfaces/Ids.h b/interfaces/Ids.h
-index 6eb81b7..1c45b9a 100644
+index abb27f9..aa7028d 100644
 --- a/interfaces/Ids.h
 +++ b/interfaces/Ids.h
-@@ -349,7 +349,35 @@ namespace Exchange {
-         ID_AIRPLAYDAEMON_NOTIFICATION                = ID_AIRPLAY +3,
+@@ -359,7 +359,35 @@ namespace Exchange {
+         ID_WATERMARK_NOTIFICATION                    = ID_WATERMARK +1,
 
-         ID_WATERMARK                                 = 0x00000500,
--        ID_WATERMARK_NOTIFICATION                    = ID_WATERMARK +1
-+        ID_WATERMARK_NOTIFICATION                    = ID_WATERMARK +1,
+         ID_USER_SETTINGS                             = 0x00000510,
+-        ID_USER_SETTINGS_NOTIFICATION                = ID_USER_SETTINGS + 1
++        ID_USER_SETTINGS_NOTIFICATION                = ID_USER_SETTINGS + 1,
 +
-+        ID_DTV 				      = 0x00000510,
++        ID_DTV                                       = 0x00000520,
 +        ID_DTV_NOTIFICATION                          = ID_DTV +1,
 +        ID_DTV_COUNTRY                               = ID_DTV +2,
 +        ID_DTV_COUNTRY_ITERATOR                      = ID_DTV +3,
@@ -649,7 +649,7 @@ index 6eb81b7..1c45b9a 100644
 +        ID_DTV_TRANSPORT                             = ID_DTV +26
      };
  }
- }
+ }    
 -- 
 2.37.3
 
