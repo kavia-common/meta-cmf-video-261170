@@ -1,0 +1,26 @@
+From a2486d876ccccfeb72e5a619a2091df9ee281a95 Mon Sep 17 00:00:00 2001
+From: Arikrishnan G <arikrishnan_g@comcast.com>
+Date: Sat, 15 Jun 2024 12:41:40 +0000
+Subject: [PATCH] Use-JSOn-Direct-calls-to-resolve-UI-blackscreen
+
+---
+ RDKShell/RDKShell.cpp | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
+index 5659f8106..9969369a6 100755
+--- a/RDKShell/RDKShell.cpp
++++ b/RDKShell/RDKShell.cpp
+@@ -1679,8 +1679,7 @@ namespace WPEFramework {
+                    JsonObject activateParams,response;
+                    activateParams.Set("callsign",callsign.c_str());
+                    JsonObject activateResult;
+-                   auto thunderController = getThunderControllerClient();
+-                   status = thunderController->Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
++                   status = JSONRPCDirectLink(mCurrentService, callsign).Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
+                    std::cout << "Activating ResidentApp from RDKShell during bootup with Status:" << status << std::endl;
+                    if (status > 0){
+                            response["message"] = "resident app launch failed";
+-- 
+2.17.1
+
