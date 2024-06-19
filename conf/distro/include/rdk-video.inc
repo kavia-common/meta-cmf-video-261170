@@ -3,6 +3,11 @@ DISTRO_FEATURES_append = " DOBBY_CONTAINERS"
 DISTRO_FEATURES_append = " DAC-sec"
 DISTRO_FEATURES_remove_ipclient = "DAC-sec"
 
+DISTRO_FEATURES_append = " build_rfc_enabled"
+
+# Disable lxc-container-generator warnings
+DISTRO_FEATURES_NATIVE_append = " disable-lxcgen-warnings"
+
 # Youtube 2024 migration
 PREFERRED_VERSION_libcobalt ?= "24.lts.stable"
 DISTRO_FEATURES_append = " cobalt-24"
