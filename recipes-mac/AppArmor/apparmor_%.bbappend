@@ -8,28 +8,6 @@ SRCREV_apparmor-generic = "${AUTOREV}"
 
 PACKAGE_BEFORE_PN += "${PN}-optimized"
 
-python __anonymous() {
-    machine_image_name = d.getVar('MACHINE')
-    if 'raspberrypi' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'rpi4')
-    elif 'blade' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'blade')
-    elif 'mediabox' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'mediabox')
-    elif 'ah212' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'ah212')
-    elif 'at301' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'at301')
-    elif 'hp44h' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'hp44h')
-    elif 'brcm972180hbc' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'brcm972180hbc')
-    elif 'brcm972126ott' in machine_image_name:
-        d.setVar('APPARMOR_PLATFORM_PROFILE', 'brcm972126OTT')
-}
-
-SRC_URI += "${CMF_GIT_ROOT}/rdk/components/platform/apparmor_profiles/${APPARMOR_PLATFORM_PROFILE};protocol=${RDK_GIT_PROTOCOL};branch=${CMF_GIT_BRANCH};destsuffix=git/apparmor-platform;name=apparmor-platform"
-
 SRCREV_apparmor-platform = "${AUTOREV}"
 
 SRCREV_FORMAT = "apparmor-generic_apparmor-platform"
