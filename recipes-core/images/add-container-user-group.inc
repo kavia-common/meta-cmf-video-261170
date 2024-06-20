@@ -1,6 +1,6 @@
 inherit extrausers
 
-EXTRA_USERS_PARAMS += "\
+EXTRA_USERS_PARAMS_prepend = "\
     groupadd -g 2000 dobbyapp      ; \
 "
 
