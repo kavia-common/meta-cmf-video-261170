@@ -9,7 +9,11 @@ SRC_URI += "file://rdkshell_keymapping.json"
 SRC_URI += "file://PR_1510_change_R4_4.patch"
 #SRC_URI += "file://PR_1514_changes.patch"
 #SRC_URI += "file://PR_1553_1535_changes.patch"
+SRC_URI += "file://0001-Thunder-hibernate-configuration-PR-1642.patch"
+SRC_URI += "file://0001-Hibernate-abort-by-calling-wakeup-PR-1538.patch"
+
 EXTRA_OECMAKE += " -DUMASK=001 "
+EXTRA_OECMAKE += "${@bb.utils.contains('DISTRO_FEATURES', 'RDKTV_APP_HIBERNATE', ' -DHIBERNATESUPPORT=ON -DHIBERNATE_CHECKPOINTSERVER=ON ','',d)}"
 
 #Added for compilation error for undefined referrence
 LDFLAGS += "-lsystemd -lpthread"
