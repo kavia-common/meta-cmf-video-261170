@@ -114,6 +114,16 @@
                                 <Source>/etc/fonts</Source>
                                 <Destination>/etc/fonts</Destination>
                                 <Options>bind,nosuid,nodev,ro</Options>
+			</Entry>
+			<Entry type="dir">
+                                <Source>/tmp/memcr</Source>
+                                <Destination>/tmp/memcr</Destination>
+                                <Options>rbind,nosuid,nodev,rw</Options>
+                        </Entry>
+                        <Entry type="dir">
+                                <Source>/tmp/memcrcom</Source>
+                                <Destination>/tmp/memcrcom</Destination>
+                                <Options>rbind,nosuid,nodev,rw</Options>
                         </Entry>
                 </MountPoints>
         </Rootfs>
