@@ -21,7 +21,7 @@ def get_lisa_dac_config(d):
 
     machine_config_map_kirkstone = {
         'raspberrypi-': ('rpi3', ''),
-        'raspberrypi4': ('rpi4', ''),
+        'raspberrypi4': ('rpi4', '1.0.0-b34e9a38a2675d4cd02cf89f7fc72874a4c99eb0-dbg'),
         'brcm972180hbc': ('7218c', ''),
         'brcm972126ott': ('72126ott', '1.0.0-6a60471939a0ea09e5568c2f6fbd672c9406eb0a-dbg'),
         'brcm972127ott': ('72127ott', ''),
