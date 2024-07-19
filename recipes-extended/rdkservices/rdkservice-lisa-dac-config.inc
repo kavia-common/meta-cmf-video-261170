@@ -14,8 +14,8 @@ def get_lisa_dac_config(d):
         'at301': ('ah212', '1.0.0-aaa9510325f054535768497092c973872d44fef3-dbg'),
         'hp44h': ('ah212', '1.0.0-aaa9510325f054535768497092c973872d44fef3-dbg'),
         'ap222': ('ap222', '1.0.0-8d58497b284a33438d8c3a6e727caba1ac6ff5c8-dbg'),
-        'mediabox': ('rtd1319', '1.0.0-de43b2c138d739b6fc199deb2282c482935d73af-dbg'),
-        'blade': ('rtd1319', '1.0.0-de43b2c138d739b6fc199deb2282c482935d73af-dbg'),
+        'mediabox': ('rtd1319', '1.0.0-c1bdea2bac14d0f69ba5681bc0bf1ff2fea720ee-dbg'),
+        'blade': ('rtd1319', '1.0.0-c1bdea2bac14d0f69ba5681bc0bf1ff2fea720ee-dbg'),
         'm393': ('m393', '1.0.0-133c97e6d586132d7986d4f1d3cbb9e167de04c1-dbg')
     }
 
@@ -29,8 +29,8 @@ def get_lisa_dac_config(d):
         'at301': ('ah212', '1.0.0-15cd0290c4412eb17d1888767806b69d25d66eb8-dbg'),
         'hp44h': ('ah212', '1.0.0-15cd0290c4412eb17d1888767806b69d25d66eb8-dbg'),
         'ap222': ('ap222', ''),
-        'mediabox': ('rtd1319', '1.0.0-f0fe9d7cfd5726eb31b856e7f77e93084a64f398-dbg'),
-        'blade': ('rtd1319', '1.0.0-f0fe9d7cfd5726eb31b856e7f77e93084a64f398-dbg'),
+        'mediabox': ('rtd1319', '1.0.0-f9dbb0a5f4b6814f298740ddd148b3b56e3eafed-dbg'),
+        'blade': ('rtd1319', '1.0.0-f9dbb0a5f4b6814f298740ddd148b3b56e3eafed-dbg'),
         'm393': ('m393', '')
     }
 
