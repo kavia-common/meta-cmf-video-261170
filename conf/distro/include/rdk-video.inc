@@ -12,6 +12,10 @@ DISTRO_FEATURES_NATIVE_append = " disable-lxcgen-warnings"
 PREFERRED_VERSION_libcobalt ?= "24.lts.stable"
 DISTRO_FEATURES_append = " cobalt-24"
 
+PREFERRED_VERSION_libloader-app = "${@bb.utils.contains('DISTRO_FEATURES', 'cobalt-25', '25.lts%' , bb.utils.contains('DISTRO_FEATURES', 'cobalt-24', '24.lts%', '23.lts%', d), d)}"
+
+PREFERRED_VERSION_cobalt-evergreen-pbt = "${@bb.utils.contains('DISTRO_FEATURES', 'cobalt-25', '5.%' , bb.utils.contains('DISTRO_FEATURES', 'cobalt-24', '4.%', '3.%', d), d)}"
+
 #Enabling distro related to apparmor from a generic layer as this is a default security feature for all platforms
 DISTRO_FEATURES_append = " apparmor"
 
