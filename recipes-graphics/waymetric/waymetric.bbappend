@@ -6,3 +6,4 @@ do_install_append () {
    fi
 }
 
+FILES_${PN} += "${@bb.utils.contains('DISTRO_FEATURES','tdk_standalone','/usr/bin/waymetric','',d)}"
