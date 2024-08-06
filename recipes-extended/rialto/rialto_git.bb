@@ -34,20 +34,6 @@ EXTRA_OECMAKE += "${@bb.utils.contains("IMAGE_FEATURES", "prod", "-DRIALTO_BUILD
 FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
 SRC_URI += "file://rialto-servermanager-sim.service"
 SRC_URI += "file://rialto.default-env"
-SRC_URI_append_rpi = " file://0001-no-vp9-on-rpi.patch;apply=no"
-# we need to patch to code for rialto
-do_rialto_rpi_patches() {
-    cd ${S}
-    if [ -e ${WORKDIR}/0001-no-vp9-on-rpi.patch ]; then
-        if [ ! -e rpi_patch_applied ]; then
-            bbnote "Patching 0001-no-vp9-on-rpi.patch"
-            patch -p1 < ${WORKDIR}/0001-no-vp9-on-rpi.patch
-            touch rpi_patch_applied
-        fi
-    fi
-}
-
-addtask rialto_rpi_patches after do_unpack before do_configure
 
 inherit systemd
 SYSTEMD_PACKAGES = '${@bb.utils.contains("PACKAGECONFIG", "servermanager-sim", "${PN}-servermanager-sim", "", d)}'
