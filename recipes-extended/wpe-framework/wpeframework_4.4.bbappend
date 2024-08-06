@@ -13,6 +13,7 @@ SRC_URI += "file://0001-Thunder-hibernate-configuration-PR-1642.patch"
 SRC_URI += "file://0001-Hibernate-abort-by-calling-wakeup-PR-1538.patch"
 SRC_URI += "file://r4.4/wpeframework_persistentpathchanges.patch"
 SRC_URI += "file://r4.4/R4.4.1_Process_container_compilation_fix_PR-1376-1441-1650.patch"
+SRC_URI += "file://r4.4/0001-container_destroy_deadlock_fix_R4_4.patch"
 
 PACKAGECONFIG[processcontainers]          = "-DPROCESSCONTAINERS=ON,-DPROCESSCONTAINERS=OFF,"
 PACKAGECONFIG[processcontainers_dobby]    = "-DPROCESSCONTAINERS_DOBBY=ON,,dobby"
