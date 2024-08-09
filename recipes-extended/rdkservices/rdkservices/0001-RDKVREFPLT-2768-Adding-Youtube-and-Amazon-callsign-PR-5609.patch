@@ -1,0 +1,32 @@
+From f0e5f902c1500a68548b28a27f228e8bf591e133 Mon Sep 17 00:00:00 2001
+From: Dhivya Priya M <dhivyapriya_murugesan@comcast.com>
+Date: Fri, 9 Aug 2024 04:51:30 +0000
+Subject: [PATCH] RDKVREFPLT-2768- Adding Youtube and Amazon callsign changes in hibernateExternal()
+
+Reason for change: Changes added previously for Cobalt and Netflix , now adding Amazon and YouTube
+
+Test Procedure: Build and verified
+
+Risks: Low
+
+Signed-off-by: Dhivya Priya M <dhivyapriya_murugesan@comcast.com>
+---
+ RDKShell/RDKShell.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
+index 552c6e6d4..0c92842cd 100755
+--- a/RDKShell/RDKShell.cpp
++++ b/RDKShell/RDKShell.cpp
+@@ -1581,7 +1581,7 @@ namespace WPEFramework {
+                 return;
+             }
+ 
+-            if (callsign.find("Netflix") != string::npos || callsign.find("Cobalt") != string::npos)
++            if (callsign.find("Netflix") != string::npos || callsign.find("Cobalt") != string::npos || callsign.find("Amazon") != string::npos || callsign.find("YouTube") != string::npos)
+             {
+                 // Check if native app is suspended
+                 bool suspendedOrHibernated = false;
+-- 
+2.17.1
+
