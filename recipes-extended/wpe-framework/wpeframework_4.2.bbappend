@@ -9,7 +9,6 @@ SRC_URI += "file://PR_1510_change.patch"
 SRC_URI += "file://PR_1514_changes.patch"
 SRC_URI += "file://PR_1553_1535_changes.patch"
 SRC_URI += "file://0001-Enable-Memcr-Hibernate-support.patch"
-SRC_URI += "file://0001-Thunder-hibernate-configuration-PR-1642.patch"
 EXTRA_OECMAKE += " -DUMASK=001 "
 
 #Added for compilation error for undefined referrence

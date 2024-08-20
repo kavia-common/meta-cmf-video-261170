@@ -1,3 +1,13 @@
+From f0cd1fbf9ed794577be258c968da9ca616078c97 Mon Sep 17 00:00:00 2001
+From: Arikrishnan G <arikrishnan_g@comcast.com>
+Date: Tue, 20 Aug 2024 19:36:00 +0000
+Subject: [PATCH] Hibernate-abort-by-calling-wakeup-PR-1538
+
+---
+ Source/WPEFramework/Controller.cpp | 3 ++-
+ Source/core/Portability.h          | 3 ++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
 diff --git a/Source/WPEFramework/Controller.cpp b/Source/WPEFramework/Controller.cpp
 index 6d7d9a93..c0b57b3b 100644
 --- a/Source/WPEFramework/Controller.cpp
@@ -12,98 +22,6 @@ index 6d7d9a93..c0b57b3b 100644
                  }
                  else {
                      ASSERT(service.IsValid());
-diff --git a/Source/WPEFramework/PluginServer.cpp b/Source/WPEFramework/PluginServer.cpp
-index d834e8f5..d0bb9381 100644
---- a/Source/WPEFramework/PluginServer.cpp
-+++ b/Source/WPEFramework/PluginServer.cpp
-@@ -692,29 +692,42 @@ namespace PluginHost
-                 result = Core::ERROR_BAD_REQUEST;
-             }
-             else {
-+                State(IShell::HIBERNATED);
- #ifdef HIBERNATE_SUPPORT_ENABLED
-                 Core::process_t parentPID = local->ParentPID();
-+                local->Release();
-+                Unlock();
- 
--                SYSLOG(Logging::Notification, ("Hibernation of plugin [%s] process [%u]", Callsign().c_str(), parentPID));
-+                TRACE(Activity, (_T("Hibernation of plugin [%s] process [%u]"), Callsign().c_str(), parentPID));
-                 result = HibernateProcess(timeout, parentPID, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
--                if(result == HIBERNATE_ERROR_NONE)
--                {
-+                Lock();
-+                if (State() != IShell::HIBERNATED) {
-+                    SYSLOG(Logging::Startup, (_T("Hibernation aborted of plugin [%s] process [%u]"), Callsign().c_str(), parentPID));
-+                    result = Core::ERROR_ABORTED;
-+                }
-+                Unlock();
-+
-+                if (result == HIBERNATE_ERROR_NONE) {
-                     result = HibernateChildren(parentPID, timeout);
--                    if(result != Core::ERROR_NONE)
--                    {
-+                    if(result != Core::ERROR_NONE && result != Core::ERROR_ABORTED) {
-                         //wakeup Parent process to revert Hibernation
--                        SYSLOG(Logging::Notification, ("Wakeup plugin [%s] process [%u] on Hibernate error [%d]", Callsign().c_str(), parentPID, result));
-+                        TRACE(Activity, (_T("Wakeup plugin [%s] process [%u] on Hibernate error [%d]"), Callsign().c_str(), parentPID, result));
-                         WakeupProcess(timeout, parentPID, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
-                     }
-                 }
-+
-+                Lock();
- #else
-+                local->Release();
-                 result = Core::ERROR_NONE;
- #endif
-                 if (result == Core::ERROR_NONE) {
--                    State(IShell::state::HIBERNATED);
--                    SYSLOG(Logging::Notification, ("Hibernated plugin [%s]:[%s]", ClassName().c_str(), Callsign().c_str()));
-+                    SYSLOG(Logging::Startup, (_T("Hibernated plugin [%s]:[%s]"), ClassName().c_str(), Callsign().c_str()));
-+                }
-+                else if (State() == IShell::state::HIBERNATED) {
-+                    State(IShell::ACTIVATED);
-+                    SYSLOG(Logging::Startup, (_T("Hibernation error [%d] of [%s]:[%s]"), result, ClassName().c_str(), Callsign().c_str()));
-                 }
--                local->Release();
-             }
-         }
-         Unlock();
-@@ -780,11 +793,23 @@ namespace PluginHost
-             }
- 
-             for (auto iter = childrenPIDs.begin(); iter != childrenPIDs.end(); ++iter) {
--                SYSLOG(Logging::Notification, ("Hibernation of plugin [%s] child process [%u]", Callsign().c_str(), *iter));
-+                TRACE(Activity, (_T("Hibernation of plugin [%s] child process [%u]"), Callsign().c_str(), *iter));
-+                Lock();
-+                if (State() != IShell::HIBERNATED) {
-+                    SYSLOG(Logging::Startup, (_T("Hibernation aborted of plugin [%s] child process [%u]"), Callsign().c_str(), *iter));
-+                    result = Core::ERROR_ABORTED;
-+                    Unlock();
-+                    break;
-+                }
-+                Unlock();
-                 result = HibernateProcess(timeout, *iter, _administrator.Configuration().HibernateLocator().c_str(), _T(""), &_hibernateStorage);
-                 if (result == HIBERNATE_ERROR_NONE) {
-                     // Hibernate Children of this process
-                     result = HibernateChildren(*iter, timeout);
-+					if (result == Core::ERROR_ABORTED) {
-+                        break;
-+                    }
-+
-                     if (result != HIBERNATE_ERROR_NONE) {
-                         // revert Hibernation of parent
-                         SYSLOG(Logging::Notification, ("Wakeup plugin [%s] process [%u] on Hibernate error [%d]", Callsign().c_str(), *iter, result));
-diff --git a/Source/core/Portability.h b/Source/core/Portability.h
-index 781b2d37..ed682dd5 100644
---- a/Source/core/Portability.h
-+++ b/Source/core/Portability.h
-@@ -876,7 +876,8 @@ namespace Core {
-         ERROR_CODE(ERROR_INPROC, 47) \
-         ERROR_CODE(ERROR_FAILED_REGISTERED, 48) \
-         ERROR_CODE(ERROR_FAILED_UNREGISTERED, 49) \
--        ERROR_CODE(ERROR_COMPOSIT_OBJECT, 50)
-+        ERROR_CODE(ERROR_COMPOSIT_OBJECT, 50) \
-+        ERROR_CODE(ERROR_ABORTED, 58)
- 
-     #define ERROR_CODE(CODE, VALUE) CODE = VALUE,
- 
+-- 
+2.25.1
+

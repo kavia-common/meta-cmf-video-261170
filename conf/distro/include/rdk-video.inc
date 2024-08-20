@@ -32,6 +32,3 @@ RUSTVERSION_kirkstone ?= "1.71%"
 
 # Enabling distro for memcr support
 DISTRO_FEATURES_append = " RDKTV_APP_HIBERNATE"
-
-# Enabling distro for Thunder 4.4.1 version
-DISTRO_FEATURES_append = " wpe_r4_4"

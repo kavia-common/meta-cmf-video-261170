@@ -1,8 +1,32 @@
+From 3476e56bbcb862f818c4ba7664804e6047c7916f Mon Sep 17 00:00:00 2001
+From: Arikrishnan G <arikrishnan_g@comcast.com>
+Date: Tue, 20 Aug 2024 14:43:48 +0000
+Subject: [PATCH] PR_1510_change_R4_4
+
+---
+ Source/WPEFramework/PluginServer.h            |  3 ++-
+ Source/com/Administrator.cpp                  | 18 ++++++-------
+ Source/com/Administrator.h                    | 25 +++++++++++++------
+ Source/com/IUnknown.h                         |  7 +++---
+ Source/com/IteratorType.h                     |  2 +-
+ Source/core/IPCConnector.h                    |  4 +--
+ Source/core/Portability.h                     |  5 ++--
+ Source/core/Proxy.h                           |  8 +++---
+ Source/core/Services.h                        | 23 +++++++++++++----
+ .../processcontainers/ProcessContainer.h      |  2 +-
+ .../common/BaseContainerIterator.h            |  2 +-
+ .../processcontainers/common/BaseRefCount.h   |  5 ++--
+ .../AWCImplementation/AWCImplementation.cpp   | 16 +++++-------
+ .../AWCImplementation/AWCImplementation.h     |  3 +--
+ .../LXCImplementation/LXCImplementation.cpp   | 14 +++--------
+ .../LXCImplementation/LXCImplementation.h     |  3 +--
+ 16 files changed, 77 insertions(+), 63 deletions(-)
+
 diff --git a/Source/WPEFramework/PluginServer.h b/Source/WPEFramework/PluginServer.h
-index a1958e6b..50f84442 100644
+index c3e45cba..a1b92a74 100644
 --- a/Source/WPEFramework/PluginServer.h
 +++ b/Source/WPEFramework/PluginServer.h
-@@ -2632,9 +2632,10 @@ namespace PluginHost {
+@@ -2642,9 +2642,10 @@ namespace PluginHost {
                  {
                      return (new RemoteInstantiation(parent, comms, connector));
                  }
@@ -153,10 +177,10 @@ index d6385fa6..82a92e96 100644
              uint32_t Release() const override {
                  return(_parent.Release());
 diff --git a/Source/core/Portability.h b/Source/core/Portability.h
-index f9548dc1..781b2d37 100644
+index bcc2742d..c591751d 100644
 --- a/Source/core/Portability.h
 +++ b/Source/core/Portability.h
-@@ -762,7 +762,7 @@ namespace Core {
+@@ -761,7 +761,7 @@ namespace Core {
  
      struct EXTERNAL IReferenceCounted {
          virtual ~IReferenceCounted() = default;
@@ -166,12 +190,12 @@ index f9548dc1..781b2d37 100644
      };
  
 @@ -875,7 +875,8 @@ namespace Core {
-         ERROR_CODE(ERROR_HIBERNATED, 46) \
          ERROR_CODE(ERROR_INPROC, 47) \
          ERROR_CODE(ERROR_FAILED_REGISTERED, 48) \
--        ERROR_CODE(ERROR_FAILED_UNREGISTERED, 49) 
-+        ERROR_CODE(ERROR_FAILED_UNREGISTERED, 49) \
-+        ERROR_CODE(ERROR_COMPOSIT_OBJECT, 50)
+         ERROR_CODE(ERROR_FAILED_UNREGISTERED, 49) \
+-        ERROR_CODE(ERROR_ABORTED, 50)
++        ERROR_CODE(ERROR_COMPOSIT_OBJECT, 50) \
++        ERROR_CODE(ERROR_ABORTED, 58)
  
      #define ERROR_CODE(CODE, VALUE) CODE = VALUE,
  
@@ -428,3 +452,6 @@ index adc147ff..050cbdec 100644
          LxcContainerType* _lxcContainer;
  #ifdef __DEBUG__
          bool _attach;
+-- 
+2.17.1
+
