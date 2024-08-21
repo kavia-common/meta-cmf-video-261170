@@ -13,6 +13,7 @@ SRC_URI += "file://0001-Use-JSOn-Direct-calls-to-resolve-UI-blackscreen.patch"
 SRC_URI += "file://0001-callsign-updation-PR-5504.patch"
 SRC_URI += "file://0001-Added-DelayaHibernation-NativeApps-PR-5476.patch"
 SRC_URI += "file://0001-RDKVREFPLT-2768-Adding-Youtube-and-Amazon-callsign-PR-5609.patch"
+SRC_URI += "file://0001-AMLS905X4-1598-RTD131X-1256-BCM-1131-DAC-Apps-launch-failure-R4_4-fix.patch"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices

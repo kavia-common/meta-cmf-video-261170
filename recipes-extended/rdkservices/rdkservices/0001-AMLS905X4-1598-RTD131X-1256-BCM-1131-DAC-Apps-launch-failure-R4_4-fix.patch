@@ -1,0 +1,33 @@
+From f7cb3e8553c488b521714e5f658986f1d01b139a Mon Sep 17 00:00:00 2001
+From: "natraj_sankarasubbaian" <natraj_sankarasubbaian@comcast.com>
+Date: Wed, 21 Aug 2024 13:13:41 +0000
+Subject: [PATCH] AMLS905X4-1598,RTD131X-1256,BCM-1131 - DAC Apps are not launching in Thunder 4.4
+
+Reason for change: DAC apps is not launced after installing in Thunder 4.4 version Image
+
+Test Procedure: Refer ticket
+
+Risks: Medium
+---
+ RDKShell/RDKShell.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
+index faf60ceaf..c413d5f00 100755
+--- a/RDKShell/RDKShell.cpp
++++ b/RDKShell/RDKShell.cpp
+@@ -643,6 +643,11 @@ namespace WPEFramework {
+                     }
+                 }
+             }
++            // This changes is added for response is getting empty on launching DAC application
++            if (!FromMessage(response, message, isResponseString))
++            {
++                return Core::ERROR_GENERAL;
++            }
+ #elif (THUNDER_VERSION == 2)
+             auto resp =  dispatcher_->Invoke(sThunderSecurityToken, channelId, *message);
+ #else
+-- 
+2.25.1
+
