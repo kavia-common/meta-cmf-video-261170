@@ -1,19 +1,18 @@
-From c28784462a9dbdbecefbf37e69b4b41354977b30 Mon Sep 17 00:00:00 2001
-From: Jenkins Slave <jenkins@code.rdkcentral.com>
-Date: Tue, 13 Feb 2024 16:36:27 +0000
+From d0bcea873dc560417a5aade4764e2869a32b2899 Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Wed, 28 Aug 2024 14:09:40 +0100
 Subject: [PATCH] RFC_control_via_xconf
 
-Change-Id: Ib7b5f4cf2704c8f930ffdb970b619a7965e89938
 ---
  RFCbase.sh     | 2 ++
  rfc.properties | 2 +-
  2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/RFCbase.sh b/RFCbase.sh
-index 5c18d6f..a89a2dc 100755
+index e9baae9..a15f294 100755
 --- a/RFCbase.sh
 +++ b/RFCbase.sh
-@@ -1283,6 +1283,8 @@ sendHttpRequestToServer()
+@@ -1256,6 +1256,8 @@ sendHttpRequestToServer()
      else
          if [ "$mTLS_RPI" == "true" ] ; then
              CURL_ARGS="--cert-type pem --cert /etc/ssl/certs/refplat-xconf-cpe-clnt.xcal.tv.cert.pem --key /tmp/xconf-file.tmp -w '${CURL_LOG_OPTION}\n'  -D "/tmp/curl_header"  "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG" -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
@@ -23,18 +22,18 @@ index 5c18d6f..a89a2dc 100755
                  CURL_ARGS="-w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
          else
 diff --git a/rfc.properties b/rfc.properties
-index b4072b2..bafb1b4 100644
+index 66e736e..bafb1b4 100644
 --- a/rfc.properties
 +++ b/rfc.properties
 @@ -2,7 +2,7 @@
  # For Automation Xconf replace URL "https://rdkautotool.ccp.xcal.tv/featureControl/getSettings"
  # For CI replace RFC_SLOT to 16, for automation replace slot with value 19
  
--RFC_CONFIG_SERVER_URL=https://xconf.xcal.tv:443/featureControl/getSettings
+-RFC_CONFIG_SERVER_URL=https://xconf.xcal.tv/featureControl/getSettings
 +RFC_CONFIG_SERVER_URL=https://xconf.rdkcentral.com:19092/featureControl/getSettings
  RFC_CONFIG_SERVER_URL_EU=https://xconf.xdp.eu-1.xcal.tv/featureControl/getSettings
  export RFC_RAM_PATH="/tmp/RFC"
  export RFC_LIST_FILE_NAME_PREFIX=.RFC_
 -- 
-2.43.0
+2.46.0
 
