@@ -1,17 +1,26 @@
+From d749baaade88d3514a4742a39a55af56e589ba07 Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Mon, 2 Sep 2024 11:09:06 +0100
+Subject: [PATCH] callsign-updation-PR-5504
+
+---
+ RDKShell/RDKShell.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
 diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
-index a23782e5d..8d885c9d3 100755
+index 8c36a83ef..dffab0bbd 100755
 --- a/RDKShell/RDKShell.cpp
 +++ b/RDKShell/RDKShell.cpp
-@@ -782,7 +782,7 @@ namespace WPEFramework {
-                     bool l2s = (gLaunchedToSuspended.find(mCallSign) != gLaunchedToSuspended.end());
-                     gLaunchedToSuspendedMutex.unlock();
+@@ -719,7 +719,7 @@ namespace WPEFramework {
+                         delay = HIBERNATION_DELAY_FOR_LAUNCHED_TO_SUSPENDED_MS;
+                     }
  
--                    if (!l2s && (mCallSign.find("Netflix") != std::string::npos || mCallSign.find("Cobalt") != std::string::npos))
-+                    if (!l2s && (mCallSign.find("Netflix") != std::string::npos || mCallSign.find("Cobalt") != std::string::npos || mCallSign.find("Amazon") != std::string::npos || mCallSign.find("YouTube") != std::string::npos))
+-                    if (mCallSign.find("Netflix") != std::string::npos || mCallSign.find("Cobalt") != std::string::npos)
++                    if (mCallSign.find("Netflix") != std::string::npos || mCallSign.find("Cobalt") != std::string::npos || mCallSign.find("Amazon") != std::string::npos || mCallSign.find("YouTube") != std::string::npos)
                      {
                          // call RDKShell.hibernate
                          std::thread requestsThread =
-@@ -6562,7 +6562,7 @@ namespace WPEFramework {
+@@ -6741,7 +6741,7 @@ namespace WPEFramework {
                      returnResponse(status);
                  }
  
@@ -19,4 +28,7 @@ index a23782e5d..8d885c9d3 100755
 +                if( callsign.find("Netflix") != string::npos || callsign.find("Cobalt") != string::npos || callsign.find("Amazon") != string::npos || callsign.find("YouTube") != string::npos )
                  {
                      //Check if native app is suspended
-                     WPEFramework::Core::JSON::String stateString;
+                     bool suspendedOrHibernated = false;
+-- 
+2.46.0
+

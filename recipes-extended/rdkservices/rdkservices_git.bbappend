@@ -9,9 +9,7 @@ SRC_URI += " ${@bb.utils.contains('DISTRO_FEATURES', 'riot', ' file://0005-Intro
 SRC_URI += " file://rdkshell-changes-crash.patch"
 SRC_URI += " file://0001-OCDM-plugin-startup-failure.patch"
 SRC_URI += "file://BCM72180-483_DeviceIdentification_deviceId_acquisition.patch"
-SRC_URI += "file://0001-Use-JSOn-Direct-calls-to-resolve-UI-blackscreen.patch"
 SRC_URI += "file://0001-callsign-updation-PR-5504.patch"
-SRC_URI += "file://0001-Added-DelayaHibernation-NativeApps-PR-5476.patch"
 SRC_URI += "file://0001-RDKVREFPLT-2768-Adding-Youtube-and-Amazon-callsign-PR-5609.patch"
 SRC_URI += "file://0001-AMLS905X4-1598-RTD131X-1256-BCM-1131-DAC-Apps-launch-failure-R4_4-fix.patch"
 
