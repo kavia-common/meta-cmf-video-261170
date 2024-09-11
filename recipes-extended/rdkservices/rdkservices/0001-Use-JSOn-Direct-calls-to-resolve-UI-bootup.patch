@@ -1,0 +1,26 @@
+From 4b32e61e48c7bdb39bcff1677231e5922ae9f56f Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Thu, 5 Sep 2024 05:34:42 +0100
+Subject: [PATCH] Use-JSOn-Direct-calls-to-resolve-UI-bootup
+
+---
+ RDKShell/RDKShell.cpp | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
+index ea4dc4115..8a24029ec 100755
+--- a/RDKShell/RDKShell.cpp
++++ b/RDKShell/RDKShell.cpp
+@@ -1924,8 +1924,7 @@ namespace WPEFramework {
+                           JsonObject activateParams;
+ 			  activateParams.Set("callsign",callsign.c_str());
+ 			  JsonObject activateResult;
+-			  auto thunderController = getThunderControllerClient();
+-			  status = thunderController->Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
++			  status = JSONRPCDirectLink(mCurrentService, callsign).Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
+                           std::cout << "Bootup Activating ResidentApp from RDKShell without Persistentstore wait with Status:" << status << std::endl;
+                         }
+                     }
+-- 
+2.46.0
+
