@@ -1,6 +1,6 @@
-From 4b32e61e48c7bdb39bcff1677231e5922ae9f56f Mon Sep 17 00:00:00 2001
+From 1b01db67c32edfc875a96f5f7a4257fdf36437d2 Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Thu, 5 Sep 2024 05:34:42 +0100
+Date: Thu, 12 Sep 2024 11:05:42 +0100
 Subject: [PATCH] Use-JSOn-Direct-calls-to-resolve-UI-bootup
 
 ---
@@ -8,19 +8,19 @@ Subject: [PATCH] Use-JSOn-Direct-calls-to-resolve-UI-bootup
  1 file changed, 1 insertion(+), 2 deletions(-)
 
 diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
-index ea4dc4115..8a24029ec 100755
+index ca148704e..d5d94a78f 100755
 --- a/RDKShell/RDKShell.cpp
 +++ b/RDKShell/RDKShell.cpp
-@@ -1924,8 +1924,7 @@ namespace WPEFramework {
+@@ -1925,8 +1925,7 @@ namespace WPEFramework {
                            JsonObject activateParams;
- 			  activateParams.Set("callsign",callsign.c_str());
- 			  JsonObject activateResult;
--			  auto thunderController = getThunderControllerClient();
--			  status = thunderController->Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
-+			  status = JSONRPCDirectLink(mCurrentService, callsign).Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
+                           activateParams.Set("callsign",callsign.c_str());
+                           JsonObject activateResult;
+-                          auto thunderController = getThunderControllerClient();
+-                          status = thunderController->Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
++  			   status = JSONRPCDirectLink(mCurrentService, callsign).Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
                            std::cout << "Bootup Activating ResidentApp from RDKShell without Persistentstore wait with Status:" << status << std::endl;
+                           gRdkShellMutex.lock();
                          }
-                     }
 -- 
 2.46.0
 
