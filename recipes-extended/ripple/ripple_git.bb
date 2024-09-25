@@ -49,6 +49,14 @@ do_install_append() {
     install -d ${D}${systemd_unitdir}/system/ripple.service.d/
     install -m 0644 ${S}/../ripple.conf ${D}${systemd_unitdir}/system/ripple.service.d/
     install -m 0644 ${S}/../ripple.path ${D}${systemd_unitdir}/system/ripple.path
+
+    if ${@bb.utils.contains_any("DISTRO_FEATURES", "kirkstone", "true", "false", d)} 
+    then
+	install -d ${D}${libdir}/rust
+	cp ${D}${rustlibdir}/* ${D}${libdir}/rust/
+	rm -rf ${D}${rustlibdir}
+    fi
+
 }
 
 FILES_${PN} += "${bindir}/*"
