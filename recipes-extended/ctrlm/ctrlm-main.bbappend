@@ -8,11 +8,21 @@ SRCREV_ctrlm-vendor = "${AUTOREV}"
 
 DEPENDS_append = " ctrlm-headers xr-voice-sdk-headers"
 
-EXTRA_OECONF_append = " --enable-cpc"
-EXTRA_OECONF_append = " --enable-breakpad"
-EXTRA_OECONF_append = " --enable-rf4ce-packet-analysis"
+# For IR key events passing empty
+IR_INPUT_DEVICE_NAME = "'\"\"'"
 
-EXTRA_OECONF_append_dunfell = " --enable-dunfell-build"
+INCLUDE_DIRS += " \
+      	         -I=${includedir}/WPEFramework \
+    	         -I=${includedir}/WPEFramework/core \
+    		 "
+# Set the THUNDER variable to true
+THUNDER = "true"
+
+EXTRA_OECMAKE_append = " -DCPC_ENABLED=ON"
+EXTRA_OECMAKE_append = " -DBREAKPAD=ON"
+EXTRA_OECMAKE_append = " -DRF4CE_PACKET_ANALYSIS=ON"
+
+EXTRA_OECMAKE_append_dunfell = " -DDUNFELL_BUILD_SUPPORT=ON"
 
 EXTRA_OECONF_append = "${@bb.utils.contains('DISTRO_FEATURES', 'build_for_sky', ' --enable-ble', ' ', d)}"
 DEPENDS_append = "${@bb.utils.contains('DISTRO_FEATURES', 'build_for_sky', ' libevdev', ' ', d)}"
