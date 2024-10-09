@@ -1,0 +1,30 @@
+From 4faba648cd302ffed5e7e712b180ac1e264b0d94 Mon Sep 17 00:00:00 2001
+From: kvfasil <fasil_KV@comcast.com>
+Date: Wed, 9 Oct 2024 11:44:27 +0000
+Subject: [PATCH] AMLS905X4-1698/BCM-1173/RTD131X-1323/REFPLTV-2400:
+ DeviceInfo.1.firmwareversion api returns the message ERROR_GENERAL.
+
+Reason for change: kirkstone entry is missing in YoctoType enum
+Test Procedure: build,flash image and verify above apis.
+Risks: Medium.
+
+Signed-off-by: fasil kv <fasil_KV@comcast.com>
+---
+ jsonrpc/DeviceInfo.json | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/jsonrpc/DeviceInfo.json b/jsonrpc/DeviceInfo.json
+index be4285b..b8ca5ea 100644
+--- a/jsonrpc/DeviceInfo.json
++++ b/jsonrpc/DeviceInfo.json
+@@ -203,6 +203,7 @@
+     "yocto": {
+       "type": "string",
+       "enum": [
++        "kirkstone",
+         "dunfell",
+         "morty",
+         "daisy"
+-- 
+2.25.1
+
