@@ -1,0 +1,323 @@
+From a3ac529bf98770d34c4222f5e5e2d697ee619aff Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Thu, 12 Dec 2024 18:36:25 +0000
+Subject: [PATCH 4/4] Add-IMigrationPreparer-interfaces-Ids
+
+---
+ interfaces/IMigrationPreparer.h |  41 ++++++
+ interfaces/Ids.h                |   4 +-
+ jsonrpc/MigrationPreparer.json  | 237 ++++++++++++++++++++++++++++++++
+ 3 files changed, 281 insertions(+), 1 deletion(-)
+ create mode 100644 interfaces/IMigrationPreparer.h
+ create mode 100644 jsonrpc/MigrationPreparer.json
+
+diff --git a/interfaces/IMigrationPreparer.h b/interfaces/IMigrationPreparer.h
+new file mode 100644
+index 0000000..1cdfffa
+--- /dev/null
++++ b/interfaces/IMigrationPreparer.h
+@@ -0,0 +1,41 @@
++/*
++ * If not stated otherwise in this file or this component's LICENSE file the
++ * following copyright and licenses apply:
++ *
++ * Copyright 2022 Metrological
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#pragma once
++
++#include "Module.h"
++
++namespace WPEFramework {
++namespace Exchange {
++
++struct EXTERNAL IMigrationPreparer : virtual public Core::IUnknown {
++    enum { ID = ID_MIGRATION_PREPARER };
++
++    using IStringIterator = RPC::IIteratorType<string, RPC::ID_STRINGITERATOR>;
++
++    virtual uint32_t write(const string &name /* @in */, const string &value /* @in */) = 0;
++    virtual uint32_t read(const string& name /* @in */, string &result /* @out */) = 0;
++    virtual uint32_t Delete(const string &name /* @in */) = 0;
++    virtual uint32_t getComponentReadiness(RPC::IStringIterator*& componentList /* @out */) = 0;
++    virtual uint32_t setComponentReadiness(const string &componentName /* @in */) = 0;
++    virtual uint32_t reset(const string &resetType /* @in */) = 0;
++};
++
++} // namespace Exchange
++} // namespace WPEFramework
+\ No newline at end of file
+diff --git a/interfaces/Ids.h b/interfaces/Ids.h
+index 819fbfb..3c80dd3 100644
+--- a/interfaces/Ids.h
++++ b/interfaces/Ids.h
+@@ -408,7 +408,9 @@ namespace Exchange {
+         ID_DEVICE_OPTIMIZE_STATE_ACTIVATOR           = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x510,
+ 
+         ID_SYSTEM_MODE                               = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
+-        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1
++        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1,
++
++	ID_MIGRATION_PREPARER                        = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x1030
+     };
+ }
+ }
+diff --git a/jsonrpc/MigrationPreparer.json b/jsonrpc/MigrationPreparer.json
+new file mode 100644
+index 0000000..7ac00da
+--- /dev/null
++++ b/jsonrpc/MigrationPreparer.json
+@@ -0,0 +1,237 @@
++{
++    "$schema": "interface.schema.json",
++    "jsonrpc": "2.0",
++    "info": {
++      "title": "MigrationPreparer API",
++      "class": "MigrationPreparer",
++      "description": "MigrationPreparer Store JSON-RPC interface"
++    },
++    "common": {
++      "$ref": "common.json"
++    },
++    "definitions": {
++        "name": {
++            "summary": "key",
++            "type": "string",
++            "example": "name1"
++        },
++        "value": {
++            "summary": "value",
++            "type": "string",
++            "example": "value1"
++        },
++        "success": {
++            "summary": "Legacy parameter (always true)",
++            "type": "boolean",
++            "default": true,
++            "example": true
++        },
++        "componentName": {
++            "summary": "Name of the component that is ready for migration",
++            "type": "string",
++            "example": "RA01"
++        },
++        "componentList": {
++            "summary": "Name of the component that is ready for migration",
++            "type": "string",
++            "example": "RA02"
++        },
++        "resetType": {
++            "summary": "Type indicates whether it should delete all entries in the datastore or componentList for migration or both",
++            "type": "string",
++            "example": "RESET_ALL"
++        }
++    },
++    "methods": {
++        "write": {
++            "summary": "Write key-value to the dataStore",
++            "params": {
++                "type": "object",
++                "properties": {
++                    "name": {
++                        "$ref": "#/definitions/name"
++                    },
++                    "value": {
++                        "$ref": "#/definitions/value"
++                    }
++                },
++                "required": [
++                    "name",
++                    "value"
++                ]
++            },
++            "result": {
++                "type": "object",
++                "properties": {
++                    "success": {
++                        "$ref": "#/definitions/success"
++                    }
++                },
++                "required": [
++                    "success"
++                ]
++            },
++            "errors": [
++                {
++                    "description": "Unknown error",
++                    "$ref": "#/common/errors/general"
++                }
++            ]
++        },
++        "Delete": {
++            "summary": "Delete key-value from the dataStore",
++            "params": {
++                "type": "object",
++                "properties": {
++                    "name": {
++                        "$ref": "#/definitions/name"
++                    }
++                },
++                "required": [
++                    "name"
++                ]
++            },
++            "result": {
++                "type": "object",
++                "properties": {
++                    "success": {
++                        "$ref": "#/definitions/success"
++                    }
++                },
++                "required": [
++                    "success"
++                ]
++            },
++            "errors": [
++                {
++                    "description": "Unknown error",
++                    "$ref": "#/common/errors/general"
++                }
++            ]
++        },
++        "read": {
++            "summary": "Read value from the dataStore",
++            "params": {
++                "type": "object",
++                "properties": {
++                    "name": {
++                        "$ref": "#/definitions/name"
++                    }
++                },
++                "required": [
++                    "name"
++                ]
++            },
++            "result": {
++                "type": "object",
++                "properties": {
++                    "value": {
++                        "$ref": "#/definitions/value"
++                    },
++                    "success": {
++                        "$ref": "#/definitions/success"
++                    }
++                },
++                "required": [
++                    "value",
++                    "success"
++                ]
++            },
++            "errors": [
++                {
++                    "description": "Unknown error",
++                    "$ref": "#/common/errors/general"
++                }
++            ]
++        },
++        "getcomponentreadiness": {
++            "summary": "Returns the list of components that are ready for migration",
++            "result": {
++                "type": "object",
++                "properties": {
++                    "componentList": {
++                        "type": "array",
++                        "items": {
++                            "$ref": "#/definitions/componentList"                       
++                        }
++                    },
++                    "success": {
++                        "$ref": "#/definitions/success"
++                    }
++                },
++                "required": [
++                    "componentList",
++                    "sucecss"
++                ]
++            },
++            "errors": [
++                {
++                    "description": "Unknown error",
++                    "$ref": "#/common/errors/general"
++                }
++            ]
++        },
++        "setcomponentreadiness": {
++            "summary": "Set the component that is ready for migration",
++            "params": {
++                "type": "object",
++                "properties": {
++                    "componentName": {
++                        "$ref": "#/definitions/componentName"
++                    }
++                },
++                "required": [
++                    "componentName"
++                ]
++            },
++            "result": {
++                "type": "object",
++                "properties": {
++                    "success": {
++                        "$ref": "#/definitions/success"
++                    }
++                },
++                "required": [
++                    "success"
++                ]
++            },
++            "errors": [
++                {
++                    "description": "Unknown error",
++                    "$ref": "#/common/errors/general"
++                }
++            ]
++        },
++        "reset": {
++            "summary": "Reset based on resettype, should delete all entries in the datastore or componentList for migration or both",
++            "params": {
++                "type": "object",
++                "properties":{
++                    "resetType": {
++                        "$ref": "#/definitions/resetType"
++                    }
++                },
++                "required": [
++                    "resetType"
++                ]
++            },
++            "result": {
++                "type": "object",
++                "properties": {
++                    "success": {
++                        "$ref": "#/definitions/success"
++                    }
++                },
++                "required": [
++                    "success"
++                ]
++            },
++            "errors": [
++                {
++                    "description": "Unknown error",
++                    "$ref": "#/common/errors/general"
++                }
++            ]
++        }
++    }
++}
+\ No newline at end of file
+-- 
+2.47.1
+
