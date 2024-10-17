@@ -12,6 +12,7 @@ SRC_URI += "file://BCM72180-483_DeviceIdentification_deviceId_acquisition.patch"
 SRC_URI += "file://0001-callsign-updation-PR-5504.patch"
 SRC_URI += "file://0001-RDKVREFPLT-2768-Adding-Youtube-and-Amazon-callsign-PR-5609.patch"
 SRC_URI += "file://0001-Use-JSOn-Direct-calls-to-resolve-UI-bootup.patch"
+SRC_URI += "file://0001-wpeframework-restartforinvalidparam-PR-5803.patch"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices
