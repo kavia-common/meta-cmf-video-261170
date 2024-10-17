@@ -7,4 +7,4 @@ SRC_URI += "git://github.com/rdkcentral/ThunderInterfaces.git;protocol=https;bra
 SRC_URI += "file://dtv_outofprocess-R4.patch"
 SRC_URI += "file://dtv_rdkdev-677-R4.patch"
 SRC_URI += "file://0001-Adding_missing_VA_make_type_manufacturer_DeviceInfo_R4_2.patch"
-
+SRC_URI += "file://0002-Add-ISystemMode-IDeviceOptimizeStateActivator-interfaces.patch"
