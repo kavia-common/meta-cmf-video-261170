@@ -1,6 +1,6 @@
-From f121c34cd1bdabb32195504174b36830a21bd19e Mon Sep 17 00:00:00 2001
+From 51c83daefaacb6d04656f8f30620b0ac2c88e0a0 Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Wed, 25 Sep 2024 12:49:41 +0000
+Date: Fri, 18 Oct 2024 13:08:15 +0100
 Subject: [PATCH] Use-JSOn-Direct-calls-to-resolve-UI-bootup
 
 ---
@@ -8,19 +8,19 @@ Subject: [PATCH] Use-JSOn-Direct-calls-to-resolve-UI-bootup
  1 file changed, 1 insertion(+), 2 deletions(-)
 
 diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
-index 6705f6080..fe198bd08 100755
+index 2669f386d..28cbb27b1 100755
 --- a/RDKShell/RDKShell.cpp
 +++ b/RDKShell/RDKShell.cpp
-@@ -1873,8 +1873,7 @@ namespace WPEFramework {
-                    JsonObject activateParams,response;
-                    activateParams.Set("callsign",callsign.c_str());
-                    JsonObject activateResult;
--                   auto thunderController = getThunderControllerClient();
--                   status = thunderController->Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
-+                   status = JSONRPCDirectLink(mCurrentService, callsign).Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
-                    std::cout << "Activating ResidentApp from RDKShell during bootup with Status:" << status << std::endl;
-                    if (status > 0){
-                            response["message"] = "resident app launch failed";
+@@ -1924,8 +1924,7 @@ namespace WPEFramework {
+                             JsonObject activateParams;
+                             activateParams.Set("callsign",callsign.c_str());
+                             JsonObject activateResult;
+-                            auto thunderController = getThunderControllerClient();
+-                            status = thunderController->Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
++			    status = JSONRPCDirectLink(mCurrentService, callsign).Invoke<JsonObject, JsonObject>(RDKSHELL_THUNDER_TIMEOUT, "activate", activateParams, activateResult);
+                             gRdkShellMutex.lock();
+                             std::cout << "Bootup Activating ResidentApp from RDKShell without Persistentstore wait with Status:" << status << std::endl;
+                         }
 -- 
-2.17.1
+2.47.0
 
