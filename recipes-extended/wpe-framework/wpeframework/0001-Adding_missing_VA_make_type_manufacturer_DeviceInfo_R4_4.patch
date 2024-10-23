@@ -1,8 +1,17 @@
+From fa4f32826577cebe0400d22be9b4d9754cd3d0bc Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Wed, 23 Oct 2024 12:48:38 +0100
+Subject: [PATCH] Adding_missing_VA_make_type_manufacturer_DeviceInfo_R4_4
+
+---
+ jsonrpc/DeviceInfo.json | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
 diff --git a/jsonrpc/DeviceInfo.json b/jsonrpc/DeviceInfo.json
-index 848f5df..5480587 100644
+index f105914..c9c7af8 100644
 --- a/jsonrpc/DeviceInfo.json
 +++ b/jsonrpc/DeviceInfo.json
-@@ -144,7 +144,13 @@
+@@ -146,7 +146,13 @@
          "pace",
          "samsung",
          "technicolor",
@@ -17,22 +26,23 @@ index 848f5df..5480587 100644
        ],
        "description": "Device manufacturer",
        "example": "pace"
-@@ -178,7 +184,17 @@
-         "PX051AEI",
+@@ -181,6 +187,16 @@
          "PXD01ANI",
          "SX022AN",
--        "TX061AEI"
-+        "TX061AEI",
+         "TX061AEI",
 +	"HP44H",
-+	"AH212",
-+	"AT301",
-+	"BLADE",
-+	"REALTEKHANK",
-+	"M39372180ZBSTB",
-+	"BCM972180HB",
-+	"BRCMREF",
-+	"BCM972126OTT",
-+	"PI"
-       ],
-       "description": "Device model number or SKU",
-       "example": "PX051AEI"
++        "AH212",
++        "AT301",
++        "BLADE",
++        "REALTEKHANK",
++        "M39372180ZBSTB",
++        "BCM972180HB",
++        "BRCMREF",
++        "BCM972126OTT",
++        "PI",
+         "XUSHTC11MWR",
+         "XUSPTC11MWR",
+         "XUSHTB11MWR"
+-- 
+2.47.0
+
