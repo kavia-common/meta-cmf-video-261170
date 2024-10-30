@@ -37,5 +37,6 @@ do_install_append () {
    install -m 0644 ${S}/tr69-datamodel/generic/data-model.xml  ${D}${sysconfdir}/data-model.xml
    install -m 0755 ${WORKDIR}/community_defaults.json  ${D}${sysconfdir}/partners_defaults.json
    sed -i 's|"ServerIP":.*|"ServerIP": "http://52.88.248.43:8080",|g' ${D}${sysconfdir}/webpa_cfg.json
+   sed -i 's|ConditionPathExists=/opt/bspcomplete.ini|#ConditionPathExists=/opt/bspcomplete.ini|' ${D}${systemd_unitdir}/system/parodus.service
 }
 FILES_${PN} += "/etc/data-model.xml"
