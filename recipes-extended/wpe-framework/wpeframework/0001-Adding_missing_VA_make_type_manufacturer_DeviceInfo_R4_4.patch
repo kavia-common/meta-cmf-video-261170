@@ -1,32 +1,30 @@
-From fa4f32826577cebe0400d22be9b4d9754cd3d0bc Mon Sep 17 00:00:00 2001
+From e01dd6d263a2aafbbb7b046c90b72d8bcd913f9e Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Wed, 23 Oct 2024 12:48:38 +0100
+Date: Tue, 5 Nov 2024 12:45:44 +0000
 Subject: [PATCH] Adding_missing_VA_make_type_manufacturer_DeviceInfo_R4_4
 
 ---
- jsonrpc/DeviceInfo.json | 18 +++++++++++++++++-
- 1 file changed, 17 insertions(+), 1 deletion(-)
+ jsonrpc/DeviceInfo.json | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
 
 diff --git a/jsonrpc/DeviceInfo.json b/jsonrpc/DeviceInfo.json
-index f105914..c9c7af8 100644
+index 4ca3612..803bd4b 100644
 --- a/jsonrpc/DeviceInfo.json
 +++ b/jsonrpc/DeviceInfo.json
-@@ -146,7 +146,13 @@
-         "pace",
+@@ -147,6 +147,12 @@
          "samsung",
          "technicolor",
--        "Amlogic_Inc"
-+        "Amlogic_Inc",
-+	"realtek",
-+	"Skyworth",
-+	"RDKCommonPort",
-+	"raspberrypi_org",
-+	"BRCMREF",
-+	"SAGEMCOM"
+         "Amlogic_Inc",
++        "realtek",
++        "Skyworth",
++        "RDKCommonPort",
++        "raspberrypi_org",
++        "BRCMREF",
++        "SAGEMCOM",
+         "TPV",
+         "WNC"
        ],
-       "description": "Device manufacturer",
-       "example": "pace"
-@@ -181,6 +187,16 @@
+@@ -183,6 +189,16 @@
          "PXD01ANI",
          "SX022AN",
          "TX061AEI",
@@ -42,7 +40,7 @@ index f105914..c9c7af8 100644
 +        "PI",
          "XUSHTC11MWR",
          "XUSPTC11MWR",
-         "XUSHTB11MWR"
+         "XUSHTB11MWR",
 -- 
-2.47.0
+2.17.1
 
