@@ -1,0 +1,20 @@
+diff --git a/RDKShell/RDKShell.cpp b/RDKShell/RDKShell.cpp
+index 28cbb27b1..e9d2e7cea 100755
+--- a/RDKShell/RDKShell.cpp
++++ b/RDKShell/RDKShell.cpp
+@@ -1619,6 +1619,7 @@ namespace WPEFramework {
+             }
+             else
+             {
++               eventMsg["callsign"] = callsign;
+                 eventMsg["success"] = true;
+                 gSuspendedOrHibernatedApplicationsMutex.lock();
+                 gSuspendedOrHibernatedApplications[callsign] = true;
+@@ -6805,6 +6806,7 @@ namespace WPEFramework {
+                     }
+                     else
+                     {
++                       eventMsg["callsign"] = callsign;
+                         eventMsg["success"] = true;
+                     }
+                     notify(RDKShell::RDKSHELL_EVENT_ON_RESTORED, eventMsg);
