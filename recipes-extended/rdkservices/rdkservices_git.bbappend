@@ -68,6 +68,7 @@ PACKAGECONFIG += " \
 
 EXTRA_OECMAKE += " \
     -DPLUGIN_SYSTEMSERVICE_STARTUPORDER=2 \
+    -DPLUGIN_WAREHOUSE_AUTOSTART=true \
     "
 
 DEPENDS_remove_ipclient = "audiocapturemgr"
