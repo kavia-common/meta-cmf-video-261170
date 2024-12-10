@@ -1,7 +1,7 @@
-From 7908f06d973c62ad6ed03ec7cab20a54ec6eedbe Mon Sep 17 00:00:00 2001
+From 0b196f415d01d66c6b61c52e3fb71a65e2235a0f Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Thu, 17 Oct 2024 07:44:32 +0100
-Subject: [PATCH 3/3] Add-ISystemMode-IDeviceOptimizeStateActivator-interfaces
+Date: Tue, 10 Dec 2024 16:52:43 +0000
+Subject: [PATCH 2/2] Add-ISystemMode-IDeviceOptimizeStateActivator-interfaces
 
 ---
  interfaces/IDeviceOptimizeStateActivator.h | 36 +++++++++++
@@ -135,22 +135,22 @@ index 0000000..2c33b6d
 +} // namespace Exchange
 +} // namespace WPEFramework
 diff --git a/interfaces/Ids.h b/interfaces/Ids.h
-index ab71180..b2f772a 100644
+index 11b8486..819fbfb 100644
 --- a/interfaces/Ids.h
 +++ b/interfaces/Ids.h
 @@ -404,7 +404,11 @@ namespace Exchange {
          ID_USER_SETTINGS                             = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x4F0,
          ID_USER_SETTINGS_NOTIFICATION                = ID_USER_SETTINGS + 1,
- 
+         
 -        ID_ANALYTICS                                 = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x500
 +        ID_ANALYTICS                                 = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x500,
 +        ID_DEVICE_OPTIMIZE_STATE_ACTIVATOR           = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x510,
 +
 +        ID_SYSTEM_MODE                               = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
-+        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1		
++        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1
      };
  }
  }
 -- 
-2.47.0
+2.47.1
 
