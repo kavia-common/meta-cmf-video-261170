@@ -38,6 +38,54 @@ TELEMETRY_SUPPORT = "true"
 
 do_configure_append() {
     echo '{
+    "network_ble" : {
+      "models": [
+         {
+            "name": "Tatlow RDK",
+            "pairingNameFormat": "%03hhu Tatlow RDK",
+            "scanNameFormat": "Tatlow RDK",
+            "connectNameFormat": "Tatlow RDK",
+            "otaProductName": "",
+            "filterBytes": [ 19, 21 ],
+            "standbyMode": "C",
+            "services": {
+               "type": "gatt",
+               "required": [
+                  "Battery",
+                  "Device Info",
+                  "Immediate Alert",
+                  "RDK Voice",
+                  "RDK Infrared",
+                  "RDK Firmware Upgrade"
+               ],
+               "optional": [
+               ]
+            }
+         },
+         {
+            "name": "Lima M1 RDK",
+            "pairingNameFormat": "%03hhu Lima M1 RDK",
+            "scanNameFormat": "Lima M1 RDK",
+            "connectNameFormat": "Lima M1 RDK",
+            "otaProductName": "",
+            "filterBytes": [ 19, 21 ],
+            "standbyMode": "C",
+            "services": {
+               "type": "gatt",
+               "required": [
+                  "Battery",
+                  "Device Info",
+                  "Immediate Alert",
+                  "RDK Voice",
+                  "RDK Infrared",
+                  "RDK Firmware Upgrade"
+               ],
+               "optional": [
+               ]
+            }
+         }
+      ]
+   },
     "voice" : {
     "url_src_ptt"                :  "avs://example.com",
     "server_hosts"               : [ "*localhost.test" ]
