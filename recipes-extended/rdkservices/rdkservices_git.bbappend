@@ -79,6 +79,7 @@ do_install_append () {
 }
 
 CXXFLAGS += " -I${STAGING_DIR_TARGET}${includedir}/rdk/iarmbus "
+CXXFLAGS += "-DXCAST_ENABLED_BY_DEFAULT_IN_STANDBY"
 
 DEPENDS += "${@bb.utils.contains('DISTRO_FEATURES', 'ctrlm', ' ctrlm-headers', '', d)}"
 DEPENDS += "${@bb.utils.contains('DISTRO_FEATURES', 'ctrlm', ' ctrlm-main', '', d)}"
