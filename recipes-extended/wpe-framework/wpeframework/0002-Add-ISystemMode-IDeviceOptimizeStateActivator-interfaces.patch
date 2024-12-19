@@ -1,13 +1,13 @@
-From 0b196f415d01d66c6b61c52e3fb71a65e2235a0f Mon Sep 17 00:00:00 2001
+From 7ec56d7be1194c98aa418bd96d1e3da7db4d9783 Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Tue, 10 Dec 2024 16:52:43 +0000
+Date: Thu, 19 Dec 2024 12:55:19 +0000
 Subject: [PATCH 2/2] Add-ISystemMode-IDeviceOptimizeStateActivator-interfaces
 
 ---
  interfaces/IDeviceOptimizeStateActivator.h | 36 +++++++++++
  interfaces/ISystemMode.h                   | 75 ++++++++++++++++++++++
- interfaces/Ids.h                           |  6 +-
- 3 files changed, 116 insertions(+), 1 deletion(-)
+ interfaces/Ids.h                           |  4 ++
+ 3 files changed, 115 insertions(+)
  create mode 100644 interfaces/IDeviceOptimizeStateActivator.h
  create mode 100644 interfaces/ISystemMode.h
 
@@ -135,21 +135,19 @@ index 0000000..2c33b6d
 +} // namespace Exchange
 +} // namespace WPEFramework
 diff --git a/interfaces/Ids.h b/interfaces/Ids.h
-index 11b8486..819fbfb 100644
+index e49091b..df8adf7 100644
 --- a/interfaces/Ids.h
 +++ b/interfaces/Ids.h
-@@ -404,7 +404,11 @@ namespace Exchange {
-         ID_USER_SETTINGS                             = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x4F0,
-         ID_USER_SETTINGS_NOTIFICATION                = ID_USER_SETTINGS + 1,
-         
--        ID_ANALYTICS                                 = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x500
-+        ID_ANALYTICS                                 = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x500,
+@@ -408,6 +408,10 @@ namespace Exchange {
+ 
+         ID_CONTENTPROTECTION                         = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x510,
+         ID_CONTENTPROTECTION_NOTIFICATION            = ID_CONTENTPROTECTION + 1,
 +        ID_DEVICE_OPTIMIZE_STATE_ACTIVATOR           = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x510,
 +
 +        ID_SYSTEM_MODE                               = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
-+        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1
++        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1	
+ 
      };
- }
  }
 -- 
 2.47.1
