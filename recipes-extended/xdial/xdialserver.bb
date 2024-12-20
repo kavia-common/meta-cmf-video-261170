@@ -15,6 +15,9 @@ SRCREV = "${AUTOREV}"
 #to match with stable2 version in comcast
 SRC_URI = "${CMF_GITHUB_ROOT}/xdialserver;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MAIN_BRANCH}"
 
+PROVIDES = "xdial"
+RPROVIDES_${PN} = "xdial"
+
 inherit pkgconfig coverity cmake
 
 DEPENDS += "openssl c-ares curl util-linux glib-2.0 pxcore-libnode wpeframework wpeframework-clientlibraries wpeframework-interfaces iarmmgrs libxml2 libsoup-2.4 gssdp"
