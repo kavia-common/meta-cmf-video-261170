@@ -1,6 +1,6 @@
-From 7ec56d7be1194c98aa418bd96d1e3da7db4d9783 Mon Sep 17 00:00:00 2001
+From 664f09fca04f5a8560008fb138914e32db551ad9 Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Thu, 19 Dec 2024 12:55:19 +0000
+Date: Mon, 23 Dec 2024 05:54:13 +0000
 Subject: [PATCH 2/2] Add-ISystemMode-IDeviceOptimizeStateActivator-interfaces
 
 ---
@@ -135,7 +135,7 @@ index 0000000..2c33b6d
 +} // namespace Exchange
 +} // namespace WPEFramework
 diff --git a/interfaces/Ids.h b/interfaces/Ids.h
-index e49091b..df8adf7 100644
+index 89c7f77..8ac8bd1 100644
 --- a/interfaces/Ids.h
 +++ b/interfaces/Ids.h
 @@ -408,6 +408,10 @@ namespace Exchange {
@@ -145,10 +145,10 @@ index e49091b..df8adf7 100644
 +        ID_DEVICE_OPTIMIZE_STATE_ACTIVATOR           = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x510,
 +
 +        ID_SYSTEM_MODE                               = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
-+        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1	
++        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1,
  
-     };
- }
+         ID_XCAST                                     = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
+         ID_XCAST_NOTIFICATION                        = ID_XCAST + 1,
 -- 
 2.47.1
 

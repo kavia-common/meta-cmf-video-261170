@@ -1,6 +1,6 @@
-From 4a23ea3d38d482259056d4f9bf46ff27bdb82950 Mon Sep 17 00:00:00 2001
+From 9dd55e6130f7332d1d2f413475c83381359e8c43 Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Thu, 19 Dec 2024 13:04:03 +0000
+Date: Mon, 23 Dec 2024 06:24:24 +0000
 Subject: [PATCH 4/4] Add-IMigrationPreparer-interfaces-Ids
 
 ---
@@ -60,19 +60,21 @@ index 0000000..1cdfffa
 +} // namespace WPEFramework
 \ No newline at end of file
 diff --git a/interfaces/Ids.h b/interfaces/Ids.h
-index df8adf7..1044a7b 100644
+index 8ac8bd1..256b35a 100644
 --- a/interfaces/Ids.h
 +++ b/interfaces/Ids.h
-@@ -411,7 +411,9 @@ namespace Exchange {
-         ID_DEVICE_OPTIMIZE_STATE_ACTIVATOR           = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x510,
- 
+@@ -413,9 +413,11 @@ namespace Exchange {
          ID_SYSTEM_MODE                               = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
--        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1	
-+        ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1,
-+
-+        ID_MIGRATION_PREPARER                        = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x1030
+         ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1,
  
++        ID_MIGRATION_PREPARER                        = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x1030,
++
+         ID_XCAST                                     = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
+         ID_XCAST_NOTIFICATION                        = ID_XCAST + 1,
+-        ID_XCAST_APPLICATION_INFO_ITERATOR           = ID_XCAST + 2,
++        ID_XCAST_APPLICATION_INFO_ITERATOR           = ID_XCAST + 2
      };
+ }
  }
 diff --git a/jsonrpc/MigrationPreparer.json b/jsonrpc/MigrationPreparer.json
 new file mode 100644
