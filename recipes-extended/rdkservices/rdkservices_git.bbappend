@@ -13,6 +13,7 @@ SRC_URI += "file://0001-callsign-updation-PR-5504.patch"
 SRC_URI += "file://0001-RDKVREFPLT-2768-Adding-Youtube-and-Amazon-callsign-PR-5609.patch"
 SRC_URI += "file://0001-Use-JSOn-Direct-calls-to-resolve-UI-bootup.patch"
 SRC_URI += "file://Adding-callsign-to-Hibernate-and-Restore-PR-5857.patch"
+SRC_URI += "file://0001-To-resolve-Xcast-crash-issue.patch"
 
 inherit coverity
 #Common package config for all accelerator and rpi devices

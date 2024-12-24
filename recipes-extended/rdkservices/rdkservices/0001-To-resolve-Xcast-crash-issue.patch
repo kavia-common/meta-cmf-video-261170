@@ -1,0 +1,39 @@
+From 1193fa0f61cab00a37c7b729b7b15851e51c6021 Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Tue, 24 Dec 2024 08:41:51 +0000
+Subject: [PATCH] To-resolve-Xcast-crash-issue
+
+---
+ XCast/XCast.conf.in | 5 -----
+ XCast/XCast.config  | 5 -----
+ 2 files changed, 10 deletions(-)
+
+diff --git a/XCast/XCast.conf.in b/XCast/XCast.conf.in
+index d595e41ab..7d2fbeefc 100644
+--- a/XCast/XCast.conf.in
++++ b/XCast/XCast.conf.in
+@@ -2,8 +2,3 @@ precondition = ["Platform"]
+ callsign = "org.rdk.Xcast"
+ autostart = "@PLUGIN_XCAST_AUTOSTART@"
+ startuporder = "@PLUGIN_XCAST_STARTUPORDER@"
+-configuration = JSON()
+-
+-rootobject = JSON()
+-rootobject.add("mode", "@PLUGIN_XCAST_MODE@")
+-configuration.add("root", rootobject)
+diff --git a/XCast/XCast.config b/XCast/XCast.config
+index 8efafc571..e7f409fd1 100644
+--- a/XCast/XCast.config
++++ b/XCast/XCast.config
+@@ -5,8 +5,3 @@ set (callsign "org.rdk.Xcast")
+ if(PLUGIN_XCAST_STARTUPORDER)
+ set (startuporder ${PLUGIN_XCAST_STARTUPORDER})
+ endif()
+-
+-map()
+-    kv(mode ${PLUGIN_XCAST_MODE})
+-end()
+-ans(rootobject)
+-- 
+2.47.1
+
