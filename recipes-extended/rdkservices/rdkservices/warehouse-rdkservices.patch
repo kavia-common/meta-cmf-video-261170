@@ -1,7 +1,16 @@
-Index: git/Warehouse/Warehouse.cpp
-===================================================================
---- git.orig/Warehouse/Warehouse.cpp
-+++ git/Warehouse/Warehouse.cpp
+From 98875e624a0381ebccbf70614ff19916dbdb3c41 Mon Sep 17 00:00:00 2001
+From: ArikrishnanG <arikrishnan_g@comcast.com>
+Date: Mon, 6 Jan 2025 11:38:30 +0000
+Subject: [PATCH] warehouse-rdkservices
+
+---
+ Warehouse/Warehouse.cpp | 39 ++++++---------------------------------
+ 1 file changed, 6 insertions(+), 33 deletions(-)
+
+diff --git a/Warehouse/Warehouse.cpp b/Warehouse/Warehouse.cpp
+index d01c862e9..41da590e4 100644
+--- a/Warehouse/Warehouse.cpp
++++ b/Warehouse/Warehouse.cpp
 @@ -21,7 +21,7 @@
  
  #include <algorithm>
@@ -9,9 +18,9 @@ Index: git/Warehouse/Warehouse.cpp
 -
 +#include "secure_wrapper.h"
  #include <regex.h>
+ #include <time.h>
  
- #if defined(USE_IARMBUS) || defined(USE_IARM_BUS)
-@@ -66,7 +66,7 @@
+@@ -73,7 +73,7 @@
  #define VERSION_FILE_NAME "/version.txt"
  #define CUSTOM_DATA_FILE "/lib/rdk/wh_api_5.conf"
  
@@ -20,10 +29,11 @@ Index: git/Warehouse/Warehouse.cpp
  #define INTERNAL_RESET_SCRIPT "rm -rf /opt/drm /opt/www/whitebox /opt/www/authService && /rebootNow.sh -s WarehouseService &"
  
  #define FRONT_PANEL_NONE -1
-@@ -256,33 +256,6 @@ namespace WPEFramework
+@@ -315,35 +315,6 @@ namespace WPEFramework
+                 wh->Notify(WAREHOUSE_EVT_RESET_DONE, params);
              }
          }
- 
+-
 -        static bool RunScriptIARM(const std::string& script, std::string& error)
 -        {
 -            IARM_Bus_SYSMgr_RunScript_t runScriptParam;
@@ -39,7 +49,8 @@ Index: git/Warehouse/Warehouse.cpp
 -                return false;
 -            }
 -
--            strcpy(runScriptParam.script_path, script.c_str());
+-            strncpy(runScriptParam.script_path, script.c_str(), sizeof(runScriptParam.script_path));
+-            runScriptParam.script_path[sizeof(runScriptParam.script_path) - 1] = '\0';
 -            IARM_Bus_Call(IARM_BUS_SYSMGR_NAME, IARM_BUS_SYSMGR_API_RunScript, &runScriptParam, sizeof(runScriptParam));
 -            bool ok = runScriptParam.return_value == 0;
 -
@@ -54,7 +65,7 @@ Index: git/Warehouse/Warehouse.cpp
  #endif
  
          void Warehouse::resetDevice(bool suppressReboot, const string& resetType)
-@@ -500,7 +473,8 @@ namespace WPEFramework
+@@ -561,7 +532,8 @@ namespace WPEFramework
              {
  #if defined(USE_IARMBUS) || defined(USE_IARM_BUS)
                  std::string error;
@@ -64,7 +75,7 @@ Index: git/Warehouse/Warehouse.cpp
                  response[PARAM_SUCCESS] = ok;
                  if (!ok)
                      response[PARAM_ERROR] = error;
-@@ -576,7 +550,8 @@ namespace WPEFramework
+@@ -638,7 +610,8 @@ namespace WPEFramework
              LOGWARN("lightReset: %s", script.c_str());
  
              std::string error;
@@ -72,5 +83,8 @@ Index: git/Warehouse/Warehouse.cpp
 +            int return_value = v_secure_system("rm -rf %s", script.c_str());
 +            bool ok = return_value == 0;
  
-             remove("/opt/secure/persistent/rdkservicestore");
+             (void)remove("/opt/secure/persistent/rdkservicestore");
  
+-- 
+2.25.1
+
