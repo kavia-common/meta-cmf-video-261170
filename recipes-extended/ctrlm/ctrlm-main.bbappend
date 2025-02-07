@@ -15,6 +15,10 @@ INCLUDE_DIRS += " \
       	         -I=${includedir}/WPEFramework \
     	         -I=${includedir}/WPEFramework/core \
     		 "
+
+# Disable Authorization Support
+AUTH = "false"
+
 # Set the THUNDER variable to true
 THUNDER = "true"
 
