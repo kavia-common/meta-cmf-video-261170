@@ -40,6 +40,8 @@ BREAKPAD_LOGMAPPER_LOGLIST = "ctrlm_log.txt"
 
 TELEMETRY_SUPPORT = "true"
 
+BUILD_FACTORY_TEST = "false"
+
 do_configure_append() {
     echo '{
     "network_ble" : {
