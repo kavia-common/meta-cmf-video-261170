@@ -1,13 +1,13 @@
-From 9dd55e6130f7332d1d2f413475c83381359e8c43 Mon Sep 17 00:00:00 2001
+From 7ae0c2bbd6c814f9b128c727807e6cea8df2dfdf Mon Sep 17 00:00:00 2001
 From: ArikrishnanG <arikrishnan_g@comcast.com>
-Date: Mon, 23 Dec 2024 06:24:24 +0000
-Subject: [PATCH 4/4] Add-IMigrationPreparer-interfaces-Ids
+Date: Mon, 10 Feb 2025 10:17:37 +0000
+Subject: [PATCH 5/5] Add-IMigrationPreparer-interfaces-Ids
 
 ---
  interfaces/IMigrationPreparer.h |  41 ++++++
- interfaces/Ids.h                |   4 +-
+ interfaces/Ids.h                |   2 +
  jsonrpc/MigrationPreparer.json  | 237 ++++++++++++++++++++++++++++++++
- 3 files changed, 281 insertions(+), 1 deletion(-)
+ 3 files changed, 280 insertions(+)
  create mode 100644 interfaces/IMigrationPreparer.h
  create mode 100644 jsonrpc/MigrationPreparer.json
 
@@ -60,10 +60,10 @@ index 0000000..1cdfffa
 +} // namespace WPEFramework
 \ No newline at end of file
 diff --git a/interfaces/Ids.h b/interfaces/Ids.h
-index 8ac8bd1..256b35a 100644
+index f00ee81..14ee057 100644
 --- a/interfaces/Ids.h
 +++ b/interfaces/Ids.h
-@@ -413,9 +413,11 @@ namespace Exchange {
+@@ -413,6 +413,8 @@ namespace Exchange {
          ID_SYSTEM_MODE                               = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
          ID_SYSTEM_MODE_NOTIFICATION                  = ID_SYSTEM_MODE + 1,
  
@@ -71,11 +71,7 @@ index 8ac8bd1..256b35a 100644
 +
          ID_XCAST                                     = RPC::IDS::ID_EXTERNAL_INTERFACE_OFFSET + 0x520,
          ID_XCAST_NOTIFICATION                        = ID_XCAST + 1,
--        ID_XCAST_APPLICATION_INFO_ITERATOR           = ID_XCAST + 2,
-+        ID_XCAST_APPLICATION_INFO_ITERATOR           = ID_XCAST + 2
-     };
- }
- }
+         ID_XCAST_APPLICATION_INFO_ITERATOR           = ID_XCAST + 2,
 diff --git a/jsonrpc/MigrationPreparer.json b/jsonrpc/MigrationPreparer.json
 new file mode 100644
 index 0000000..7ac00da
@@ -321,5 +317,5 @@ index 0000000..7ac00da
 +}
 \ No newline at end of file
 -- 
-2.47.1
+2.48.0
 
