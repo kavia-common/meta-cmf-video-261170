@@ -7,6 +7,7 @@ SRC_URI_append = " \
 SRCREV_ctrlm-vendor = "${AUTOREV}"
 
 DEPENDS_append = " ctrlm-headers xr-voice-sdk-headers"
+DEPENDS_remove = "ctrlm-hal-irdb"
 
 # For IR key events passing empty
 IR_INPUT_DEVICE_NAME = "'\"\"'"
