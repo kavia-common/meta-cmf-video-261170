@@ -1,6 +1,9 @@
 inherit breakpad-wrapper
 inherit breakpad-logmapper
 
+SRC_URI_remove = "${CMF_GITHUB_ROOT}/control;protocol=${CMF_GIT_PROTOCOL};name=ctrlm-main"
+SRC_URI += "${CMF_GITHUB_ROOT}/control;protocol=${CMF_GIT_PROTOCOL};nobranch=1;name=ctrlm-main"
+
 SRC_URI_append = " \
     ${CMF_GITHUB_ROOT}/control-vendor-rdk;protocol=${CMF_GIT_PROTOCOL};branch=${CMF_GITHUB_MAIN_BRANCH};destsuffix=git/cpc;name=ctrlm-vendor \
 "
