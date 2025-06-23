@@ -21,19 +21,3 @@ index e9baae9..a15f294 100755
  	elif [ "$DEVICE_TYPE" = "broadband" ] || [ "$DEVICE_TYPE" = "mediaclient" ]; then
                  CURL_ARGS="-w '${CURL_LOG_OPTION}\n' -D "/tmp/curl_header" "$IF_FLAG" --connect-timeout $timeout -m $timeout "$TLSFLAG"  -H "configsethash:$valueHash" -H "configsettime:$valueTime" -o  \"$FILENAME\" '$URL$JSONSTR'"
          else
-diff --git a/rfc.properties b/rfc.properties
-index 66e736e..bafb1b4 100644
---- a/rfc.properties
-+++ b/rfc.properties
-@@ -2,7 +2,7 @@
- # For Automation Xconf replace URL "https://rdkautotool.ccp.xcal.tv/featureControl/getSettings"
- # For CI replace RFC_SLOT to 16, for automation replace slot with value 19
- 
--RFC_CONFIG_SERVER_URL=https://xconf.xcal.tv/featureControl/getSettings
-+RFC_CONFIG_SERVER_URL=https://xconf.rdkcentral.com:19092/featureControl/getSettings
- RFC_CONFIG_SERVER_URL_EU=https://xconf.xdp.eu-1.xcal.tv/featureControl/getSettings
- export RFC_RAM_PATH="/tmp/RFC"
- export RFC_LIST_FILE_NAME_PREFIX=.RFC_
--- 
-2.46.0
-
